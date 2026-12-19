@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>2027 Bullet Journal</title>
-<meta name="claude:search" content="A bullet journal covering December 2026 and 2027 for iPhone and laptop with a weekly spread, daily bullet log with checkbox tasks, migrate and schedule actions, habit tracker, monthly calendars, editable key dates, a last-done log for recurring chores and a flower theme. Entries save in the browser.">
+<meta name="claude:search" content="A bullet journal covering December 2026 and 2027 for iPhone and laptop with a weekly spread, daily bullet log with checkbox tasks, migrate and schedule actions, habit tracker, monthly calendars, key dates with countdowns, repeating tasks, habit streaks and year maps, a last-done log for recurring chores and a flower theme. Entries save in the browser.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600&display=swap">
 <style>
 [hidden]{display:none!important}
@@ -124,6 +124,18 @@ input[type=date]{display:block;min-width:0;max-width:100%;min-height:46px;text-a
 .hist span{flex:1}
 .hist small{color:var(--muted)}
 .del{border:0;background:none;color:var(--muted);font-size:16px;min-width:44px;min-height:44px}
+.cal>.cd:not(.ev):nth-child(7n+1),.cal>.cd:not(.ev):nth-child(7n),.hcal>.hd:not(.on):nth-child(7n+1),.hcal>.hd:not(.on):nth-child(7n),.cal>.dow:nth-child(7n+1),.cal>.dow:nth-child(7n){color:var(--accent)}
+.jump b{margin-right:8px}
+.krow .jump b{min-width:96px}
+.krow .cstat{margin:0 4px 0 0;white-space:nowrap}
+.past{opacity:.55}
+#replist .jump b{display:block;min-width:0;color:var(--text)}
+#replist .jump small{display:block;color:var(--muted);font-size:13px}
+.ymap{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:1px;margin-top:4px}
+.yc{display:block;aspect-ratio:1;border-radius:1px;background:var(--chip)}
+.yc.on{background:var(--fill)}
+.yc.na{background:transparent}
+.yc.today{outline:1.5px solid var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
@@ -132,7 +144,7 @@ input[type=date]{display:block;min-width:0;max-width:100%;min-height:46px;text-a
 <main>
   <section id="daily" class="tab"><div id="dailybox"></div></section>
   <section id="weekly" class="tab" hidden><div id="weeklybox"></div></section>
-  <section id="months" class="tab" hidden><div class="grid2" id="mgrid"></div></section>
+  <section id="months" class="tab" hidden><p class="note">Weeks start on Sunday · filled day = key date · underline = has entries · ring = today</p><div class="grid2" id="mgrid"></div></section>
   <section id="habits" class="tab" hidden><div id="habbox"></div></section>
   <section id="chores" class="tab" hidden><div id="choresbox"></div></section>
   <section id="year" class="tab" hidden>
@@ -143,6 +155,7 @@ input[type=date]{display:block;min-width:0;max-width:100%;min-height:46px;text-a
       <textarea rows="2" data-bind="g3" placeholder="Home: e.g. savings plan and viewings"></textarea>
     </div>
     <div class="card"><div class="khead"><h3>Key dates</h3><button class="pill primary" id="addev" type="button">+ Add</button></div><p class="note">Tap a date to open that day · ✎ to edit or delete</p><ul class="dates" id="dates"></ul></div>
+    <div class="card"><div class="khead"><h3>Repeating tasks and events</h3><button class="pill primary" id="addrep" type="button">+ Add</button></div><p class="note">These appear in Daily as tasks or events on the days they repeat, starting from the date you choose.</p><ul class="dates" id="replist"></ul></div>
     <div class="card"><h3>Backup · move data between devices</h3>
       <p class="note">Entries live in each browser. To move them from iPhone to MacBook: tap Export, copy the text, then paste it on the other device and tap Import.</p>
       <textarea id="bk" rows="3" placeholder="Backup text appears here"></textarea>
@@ -179,15 +192,15 @@ const TODAY=ymd(new Date()), W0='2026-12-28', START='2026-12-01';
 const inYear=TODAY>='2027-01-01'&&TODAY<='2027-12-31';
 const HOME=TODAY<START?START:TODAY>'2027-12-31'?'2027-12-31':TODAY;
 const DEF=[
-  ['2027-01-01','New Year’s Day · public holiday'],
-  ['2027-01-23','Wedding lunch banquet · Blue Ginger Singapore'],
-  ['2027-02-06','Chinese New Year (6 Feb)'],
-  ['2027-02-20','歸寧午宴 · Taipei'],
-  ['2027-03-01','EDF5002 & EDF5003 semester begins'],
-  ['2027-03-17','English study plan ends (Day 104)'],
-  ['2027-05-01','Labour Day · public holiday'],
-  ['2027-08-09','National Day · public holiday'],
-  ['2027-12-25','Christmas Day · public holiday']
+  ['2027-01-01','New Year’s Day · public holiday','h'],
+  ['2027-01-23','Wedding lunch banquet · Blue Ginger Singapore','o'],
+  ['2027-02-06','Chinese New Year (6 Feb)','h'],
+  ['2027-02-20','歸寧午宴 · Taipei','o'],
+  ['2027-03-01','EDF5002 & EDF5003 semester begins','o'],
+  ['2027-03-17','English study plan ends (Day 104)','o'],
+  ['2027-05-01','Labour Day · public holiday','h'],
+  ['2027-08-09','National Day · public holiday','h'],
+  ['2027-12-25','Christmas Day · public holiday','h']
 ];
 const sortEV=()=>EV.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
 const evOf=s=>{const l=EV.filter(e=>e[0]===s);return l.length?[s,l.map(e=>e[1]).join(' · ')]:undefined};
@@ -351,6 +364,7 @@ function entRow(d,e){
     f.addEventListener('click',()=>go(e.from,true));
     t.append(f);
   }
+  if(e.rid&&(e.k==='t'||e.k==='e'))t.append(el('small',{text:'↻ Repeating'}));
   li.append(t,el('button',{class:'more',type:'button','aria-label':'Options',text:'⋯',on:{click:()=>menu(d,e)}}));
   return li;
 }
@@ -387,6 +401,7 @@ function dayBody(d,L,hl){
 }
 function renderDaily(){
   const box=$('#dailybox');box.textContent='';
+  genFor(sel);
   const wk=mon(sel), ev=evOf(sel), L=ents(sel), hl=HB.filter(h=>h[3]==='all'||isWk(sel));
   box.append(el('div',{class:'wk'},
     el('button',{class:'ic','aria-label':'Previous day',text:'‹',...(sel<=START?{disabled:''}:{}),on:{click:()=>go(addD(sel,-1))}}),
@@ -426,6 +441,12 @@ function renderDaily(){
     don.forEach(c2=>dc2.append(el('button',{class:'jump',type:'button','aria-label':'Open Chores',on:{click:()=>show('chores')}},el('b',{text:c2.name}),el('small',{text:sel<TODAY?'Was due this day':'Due this day'}))));
     box.append(dc2);
   }
+  const up=EV.filter(e=>{const n=dayDiff(e[0],TODAY);return n>=0&&n<=30}).slice(0,4);
+  if(up.length){
+    const uc=el('div',{class:'card'},el('h3',{text:'Coming up'}));
+    up.forEach(e=>uc.append(el('button',{class:'jump',type:'button',on:{click:()=>go(e[0])}},ficon(KT[typeOf(e)][1],16),el('b',{text:cdTxt(e[0])}),' '+e[1])));
+    box.append(uc);
+  }
   if(ev)c.append(el('div',{class:'badge'},ficon('sakura',14),' '+ev[1]));
   c.append(el('h3',{text:'Top 3 for the day'}),topThree('t3-'+sel));
   box.append(c,dayBody(sel,L,hl));
@@ -440,7 +461,8 @@ function renderWeekly(){
     el('button',{class:'ic',text:'Today',on:{click:()=>{sel=HOME;renderWeekly()}}})));
   box.append(el('div',{class:'card'},el('h3',{text:'Top 3 this week'}),topThree('w'+idx)));
   for(let i=0;i<7;i++){
-    const d=addD(wk,i), L=ents(d), ev=evOf(d);
+    const d=addD(wk,i);genFor(d);
+    const L=ents(d), ev=evOf(d);
     const T=L.filter(e=>e.k==='t'), dn=T.filter(e=>e.done).length, hl=HB.filter(h=>h[3]==='all'||isWk(d));
     const c=el('section',{class:'card wd'});
     c.append(el('button',{class:'dh',type:'button','aria-label':'Open '+lab(d),on:{click:()=>go(d)}},
@@ -469,9 +491,9 @@ const MLIST=[[2026,11],...MN.map((_,m)=>[2027,m])];
 function renderMonths(){
   const mg=$('#mgrid');mg.textContent='';
   MLIST.forEach(([y,m])=>{
-    const off=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate(), kp=y===2027?`m${m}`:`m${y}-${m}`;
+    const off=new Date(y,m,1).getDay(), n=new Date(y,m+1,0).getDate(), kp=y===2027?`m${m}`:`m${y}-${m}`;
     const cal=el('div',{class:'cal'});
-    ['M','T','W','T','F','S','S'].forEach(x=>cal.append(el('span',{class:'dow',text:x})));
+    ['S','M','T','W','T','F','S'].forEach(x=>cal.append(el('span',{class:'dow',text:x})));
     for(let i=0;i<off;i++)cal.append(el('span'));
     for(let d=1;d<=n;d++){
       const k=iso(m,d,y), ev=evOf(k), has=ents(k).length>0;
@@ -492,6 +514,24 @@ function renderMonths(){
 
 /* Habits tab: monthly view */
 let hm=HOME<'2027-01-01'?0:1+pd(HOME).getMonth();
+function streaks(id){
+  let best=0,run=0,tot=0;
+  for(let d=START;d<=HOME;d=addD(d,1)){if(hon(id,d)){run++;tot++;if(run>best)best=run}else run=0}
+  let cur=0,d=hon(id,HOME)?HOME:addD(HOME,-1);
+  while(d>=START&&hon(id,d)){cur++;d=addD(d,-1)}
+  return [cur,best,tot];
+}
+function yearMap(id,rule){
+  const g=el('div',{class:'ymap'}), off=pd(START).getDay(), last='2027-12-31';
+  for(let i=0;i<off;i++)g.append(el('i',{class:'yc na'}));
+  for(let d=START;d<=last;d=addD(d,1)){
+    const na=rule==='wk'&&!isWk(d);
+    g.append(el('i',{class:'yc'+(hon(id,d)?' on':'')+(na?' na':'')+(d===TODAY?' today':''),title:lab(d)}));
+  }
+  const total=off+Math.round((pd(last)-pd(START))/864e5)+1;
+  g.style.gridTemplateColumns=`repeat(${Math.ceil(total/7)},1fr)`;
+  return g;
+}
 function renderHabits(){
   const box=$('#habbox');box.textContent='';
   const [y,mm]=MLIST[hm];
@@ -499,18 +539,22 @@ function renderHabits(){
     el('button',{class:'ic','aria-label':'Previous month',text:'‹',...(hm<=0?{disabled:''}:{}),on:{click:()=>{hm--;renderHabits()}}}),
     el('div',{class:'t'},el('b',{text:`${MN[mm]} ${y}`})),
     el('button',{class:'ic','aria-label':'Next month',text:'›',...(hm>=MLIST.length-1?{disabled:''}:{}),on:{click:()=>{hm++;renderHabits()}}})));
-  const n=new Date(y,mm+1,0).getDate(), off=(new Date(y,mm,1).getDay()+6)%7;
+  const n=new Date(y,mm+1,0).getDate(), off=new Date(y,mm,1).getDay();
   HB.forEach(([id,ic,name,rule])=>{
     let done=0,tot=0;
     const cal=el('div',{class:'cal hcal'});
-    ['M','T','W','T','F','S','S'].forEach(x=>cal.append(el('span',{class:'dow',text:x})));
+    ['S','M','T','W','T','F','S'].forEach(x=>cal.append(el('span',{class:'dow',text:x})));
     for(let i=0;i<off;i++)cal.append(el('span'));
     for(let d=1;d<=n;d++){
       const k=iso(mm,d,y), na=rule==='wk'&&!isWk(k), on=hon(id,k);
       if(!na){tot++;if(on)done++}
       cal.append(el('button',{class:'hd'+(on?' on':'')+(na?' na':'')+(k===TODAY?' today':''),type:'button',text:String(d),...(na?{disabled:''}:{}),on:{click:()=>{set(`h-${id}-${k}`,!hon(id,k));renderHabits()}}}));
     }
-    box.append(el('article',{class:'card'},el('h3',{},ficon(ic,18),' '+name),el('p',{class:'lbl',text:`${done} of ${tot} days this month`}),cal));
+    const [cur,best,all]=streaks(id);
+    box.append(el('article',{class:'card'},el('h3',{},ficon(ic,18),' '+name),
+      el('div',{class:'stats'},el('span',{class:'stat',text:`Streak ${cur} day${cur===1?'':'s'}`}),el('span',{class:'stat',text:`Best ${best}`}),el('span',{class:'stat',text:`${all} days so far`})),
+      el('p',{class:'lbl',text:`${done} of ${tot} days this month`}),cal,
+      el('p',{class:'lbl',text:'Year view · Dec 2026 – Dec 2027'}),yearMap(id,rule)));
   });
 }
 $('#exp').onclick=()=>{
@@ -616,15 +660,20 @@ function renderChores(){
 
 /* Year tab + navigation */
 function saveEV(){sortEV();set('ev',EV)}
+const KT={b:['Birthday','sakura'],h:['Holiday','sun'],a:['Important deadline','tulip'],o:['Other','cosmos']};
+const typeOf=e=>e[2]||(/holiday|Chinese New Year/i.test(e[1])?'h':'o');
+const cdTxt=d=>{const n=dayDiff(d,TODAY);return n===0?'Today':n===1?'Tomorrow':n>1?`${n} days left`:`${-n} day${n<-1?'s':''} ago`};
 function evForm(i){
-  const e=i>=0?EV[i]:[HOME,''];
+  const e=i>=0?EV[i]:[HOME,'','o'];
   sheet(i>=0?'Edit key date':'Add key date',(box,close)=>{
     const di=el('input',{type:'date',value:e[0],min:START,max:'2027-12-31'});
-    const ti=el('input',{placeholder:'e.g. Assignment due',maxlength:'80'});ti.value=e[1];
-    box.append(di,ti,el('button',{class:'pill primary',type:'button',text:'Save',on:{click:()=>{
+    const ti=el('input',{placeholder:'e.g. Essay submission',maxlength:'80'});ti.value=e[1];
+    const ty=el('select',{'aria-label':'Type'},...Object.keys(KT).map(k=>el('option',{value:k,text:KT[k][0]})));ty.value=typeOf(e);
+    box.append(di,ti,ty,el('button',{class:'pill primary',type:'button',text:'Save',on:{click:()=>{
       const t=ti.value.trim();
       if(!di.value||!t){toast('Add a date and a title');return}
-      if(i>=0)EV[i]=[di.value,t];else EV.push([di.value,t]);
+      const row=[di.value,t,ty.value];
+      if(i>=0)EV[i]=row;else EV.push(row);
       saveEV();close();renderDates();
     }}}));
     if(i>=0)opt(box,'Delete this date',()=>{EV.splice(i,1);saveEV();renderDates()},close,'danger');
@@ -633,12 +682,69 @@ function evForm(i){
 function renderDates(){
   const dl=$('#dates');dl.textContent='';
   if(!EV.length)dl.append(el('li',{class:'empty',text:'No key dates yet.'}));
-  EV.forEach(([d,t],i)=>dl.append(el('li',{class:'krow'},
-    el('button',{class:'jump',type:'button',on:{click:()=>go(d,true)}},el('b',{text:fm(d)}),' '+t),
-    el('button',{class:'more',type:'button','aria-label':'Edit key date',text:'✎',on:{click:()=>evForm(i)}}))));
+  EV.forEach((e,i)=>{
+    const d=e[0], n=dayDiff(d,TODAY);
+    dl.append(el('li',{class:'krow'+(n<0?' past':'')},
+      el('button',{class:'jump',type:'button',on:{click:()=>go(d)}},ficon(KT[typeOf(e)][1],16),el('b',{text:fy(d)}),' '+e[1]),
+      el('span',{class:'cstat '+(n>=0&&n<=7?'s':'k'),text:cdTxt(d)}),
+      el('button',{class:'more',type:'button','aria-label':'Edit key date',text:'✎',on:{click:()=>evForm(i)}})));
+  });
+}
+
+/* Repeating tasks */
+const reps=()=>get('rep',[]);
+const saveR=a=>set('rep',a);
+const FNAME=r=>r.f==='d'?'Every day':r.f==='w'?'Weekly: '+[...r.days].sort().map(g=>DN[g]).join(', '):`Monthly on day ${r.dom}`;
+function matches(r,d){
+  if(d<r.start)return false;
+  const x=pd(d);
+  if(r.f==='d')return true;
+  if(r.f==='w')return r.days.includes(x.getDay());
+  if(r.f==='m')return x.getDate()===Math.min(r.dom,new Date(x.getFullYear(),x.getMonth()+1,0).getDate());
+  return false;
+}
+function genFor(d){
+  const rs=reps();if(!rs.length)return;
+  const done=get('rg-'+d,[]), L=ents(d);let ch=false;
+  rs.forEach(r=>{if(!done.includes(r.id)&&matches(r,d)){L.push({id:uid(),k:r.k||'t',t:r.t,done:false,rid:r.id});done.push(r.id);ch=true}});
+  if(ch){put(d,L);set('rg-'+d,done)}
+}
+function repForm(id){
+  const r=id?reps().find(x=>x.id===id):null;
+  sheet(r?'Edit repeating item':'Add repeating item',(box,close)=>{
+    const nm=el('input',{placeholder:'e.g. Weekly review',maxlength:'80'});nm.value=r?r.t:'';
+    const ty=el('select',{'aria-label':'Type'},el('option',{value:'t',text:'Task'}),el('option',{value:'e',text:'Event'}));ty.value=r&&r.k?r.k:'t';
+    const f=el('select',{'aria-label':'Repeat'},el('option',{value:'d',text:'Every day'}),el('option',{value:'w',text:'Weekly on chosen days'}),el('option',{value:'m',text:'Monthly on a day'}));f.value=r?r.f:'d';
+    const chosen=new Set(r&&r.days?r.days:[1]);
+    const dayRow=el('div',{class:'chips'},...DN.map((nme,g)=>{
+      const b=el('button',{class:'chip'+(chosen.has(g)?' on':''),type:'button',text:nme,on:{click:()=>{if(chosen.has(g))chosen.delete(g);else chosen.add(g);b.classList.toggle('on',chosen.has(g))}}});
+      return b;
+    }));
+    const dom=el('input',{type:'number',min:'1',max:'31',inputmode:'numeric','aria-label':'Day of month'});dom.value=r&&r.dom?r.dom:1;
+    const st=el('input',{type:'date'});st.value=r?r.start:HOME;
+    const sync=()=>{dayRow.hidden=f.value!=='w';dom.hidden=f.value!=='m'};f.onchange=sync;sync();
+    box.append(nm,ty,f,dayRow,dom,el('p',{class:'lbl',text:'Starts on'}),st,
+      el('button',{class:'pill primary',type:'button',text:'Save',on:{click:()=>{
+        const t=nm.value.trim();
+        if(!t){toast('Add a name');return}
+        if(f.value==='w'&&!chosen.size){toast('Choose at least one day');return}
+        const o={id:r?r.id:uid(),t,k:ty.value,f:f.value,days:[...chosen].sort(),dom:Math.min(31,Math.max(1,parseInt(dom.value,10)||1)),start:st.value||HOME};
+        const a=reps();
+        if(r)a[a.findIndex(x=>x.id===r.id)]=o;else a.push(o);
+        saveR(a);close();renderReps();
+      }}}));
+    if(r)opt(box,'Delete repeating item',()=>{saveR(reps().filter(x=>x.id!==r.id));renderReps()},close,'danger');
+  });
+}
+function renderReps(){
+  const ul=$('#replist');ul.textContent='';
+  const a=reps();
+  if(!a.length)ul.append(el('li',{class:'empty',text:'No repeating tasks yet.'}));
+  a.forEach(r=>ul.append(el('li',{class:'krow'},el('button',{class:'jump',type:'button',on:{click:()=>repForm(r.id)}},el('b',{text:r.t}),el('small',{text:`${r.k==='e'?'Event':'Task'} · ${FNAME(r)} · from ${fy(r.start)}`})))));
 }
 $('#addev').onclick=()=>evForm(-1);
-const R={daily:renderDaily,weekly:renderWeekly,months:renderMonths,habits:renderHabits,chores:renderChores,year:renderDates};
+$('#addrep').onclick=()=>repForm();
+const R={daily:renderDaily,weekly:renderWeekly,months:renderMonths,habits:renderHabits,chores:renderChores,year:()=>{renderDates();renderReps()}};
 function show(n){
   $$('.tab').forEach(s=>s.hidden=s.id!==n);
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===n));
