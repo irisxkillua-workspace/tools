@@ -136,6 +136,7 @@ input[type=date]{display:block;min-width:0;max-width:100%;min-height:46px;text-a
 .yc.on{background:var(--fill)}
 .yc.na{background:transparent}
 .yc.today{outline:1.5px solid var(--accent)}
+.mv{color:var(--muted);font-style:italic}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
@@ -371,12 +372,13 @@ function entRow(d,e){
 function topThree(key){
   const w=el('div');
   [1,2,3].forEach(n=>{
-    const k=`${key}-${n}`, on=get(k+'x',false);
-    const i=el('input',{placeholder:`Priority ${n}`,'aria-label':`Top ${n}`});bind(i,k);i.className=on?'dn':'';
+    const k=`${key}-${n}`, on=get(k+'x',false), mv=get(k+'m','');
+    const i=el('input',{placeholder:`Priority ${n}`,'aria-label':`Top ${n}`});bind(i,k);i.className=on?'dn':(mv?'mv':'');
     const c=el('button',{class:'ck'+(on?' on':''),type:'button',role:'checkbox','aria-label':'Done',text:on?'✓':'',on:{click:()=>{
       const v=!get(k+'x',false);set(k+'x',v);c.classList.toggle('on',v);c.textContent=v?'✓':'';i.classList.toggle('dn',v);
     }}});
     w.append(el('div',{class:'t3r'},c,i));
+    if(mv)w.append(el('div',{class:'note',text:`> Moved to ${lab(mv)}`}));
   });
   return w;
 }
@@ -426,13 +428,31 @@ function renderDaily(){
     box.append(dc);
   }
   if(sel===TODAY){
-    const old=[];
-    for(let i=1;i<=14;i++){const d=addD(TODAY,-i);ents(d).forEach(e=>{if(e.k==='t'&&!e.done)old.push([d,e.id])})}
-    if(old.length)box.append(el('div',{class:'card carry'},
-      el('span',{text:`${old.length} unfinished task${old.length>1?'s':''} from earlier days`}),
-      el('button',{class:'pill primary',type:'button',text:'Move to today',on:{click:()=>{
-        old.forEach(([d,id])=>move(d,id,TODAY,'m'));toast(`${old.length} migrated to today`);refresh();
-      }}})));
+    const old=[], oldT=[];
+    for(let i=1;i<=14;i++){
+      const d=addD(TODAY,-i);
+      ents(d).forEach(e=>{if(e.k==='t'&&!e.done)old.push([d,e.id])});
+      [1,2,3].forEach(n=>{const k=`t3-${d}-${n}`,t=String(get(k,'')).trim();if(t&&!get(k+'x',false)&&!get(k+'m',''))oldT.push([d,n,t])});
+    }
+    const tot=old.length+oldT.length;
+    if(tot){
+      const parts=[];
+      if(old.length)parts.push(`${old.length} task${old.length>1?'s':''}`);
+      if(oldT.length)parts.push(`${oldT.length} Top 3 item${oldT.length>1?'s':''}`);
+      box.append(el('div',{class:'card carry'},
+        el('span',{text:`${parts.join(' and ')} unfinished from earlier days`}),
+        el('button',{class:'pill primary',type:'button',text:'Move to today',on:{click:()=>{
+          old.forEach(([d,id])=>move(d,id,TODAY,'m'));
+          oldT.sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:x[1]-y[1]);
+          const free=[1,2,3].filter(n=>!String(get(`t3-${TODAY}-${n}`,'')).trim());
+          oldT.forEach(([d,n,t],i)=>{
+            if(i<free.length){set(`t3-${TODAY}-${free[i]}`,t);set(`t3-${TODAY}-${free[i]}x`,false)}
+            else{const a=ents(TODAY);a.push({id:uid(),k:'t',t,done:false,from:d,fk:'m'});put(TODAY,a)}
+            set(`t3-${d}-${n}m`,TODAY);
+          });
+          toast(`${tot} moved to today`);refresh();
+        }}})));
+    }
   }
   const c=el('div',{class:'card'});
   const don=sel!==TODAY?dueOn(sel):[];
@@ -469,7 +489,7 @@ function renderWeekly(){
       el('b',{text:lab(d)}),...(ev?[ficon('sakura',16)]:[]),
       el('small',{text:(T.length?`${dn}/${T.length}  `:'')+hl.map(h=>hon(h[0],d)?'●':'○').join('')})));
     if(ev)c.append(el('div',{class:'badge',text:ev[1]}));
-    [1,2,3].forEach(n=>{const t=get(`t3-${d}-${n}`,'');if(t)c.append(el('div',{class:'t3s'+(get(`t3-${d}-${n}x`,false)?' dn':''),text:'❀ '+t}))});
+    [1,2,3].forEach(n=>{const t=get(`t3-${d}-${n}`,''), mv=get(`t3-${d}-${n}m`,'');if(t)c.append(el('div',{class:'t3s'+(get(`t3-${d}-${n}x`,false)?' dn':'')+(mv?' mv':''),text:(mv?'> ':'❀ ')+t+(mv?` → ${lab(mv)}`:'')}))});
     const ul=el('ul',{class:'ents'});
     if(!L.length)ul.append(el('li',{class:'empty',text:'Nothing logged.'}));
     L.forEach(e=>ul.append(entRow(d,e)));
