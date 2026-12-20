@@ -103,7 +103,7 @@
     /* Day Switcher */
     .day-selector {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
     }
 
@@ -1127,6 +1127,98 @@
     .home-switch.on .home-knob { transform: translateX(22px); border-color: #FFFFFF; }
     .home-switch:focus-visible { outline: 3px solid #679CBC; outline-offset: 2px; }
     #dOptionSegmented .opt-btn { padding: 9px 2px; white-space: nowrap; }
+
+    /* ===== v9: four day tabs, weight log, copy log, toast ===== */
+    .day-selector { gap: 6px; }
+    .day-btn { padding: 8px 2px; }
+    .day-btn .day-label { font-size: 0.82rem; }
+    .day-btn .day-sub { font-size: 0.64rem; }
+
+    .t-last { font-size: 0.74rem; font-weight: 800; color: #2C5873; margin-top: 3px; }
+
+    .log-card {
+      background: #FFFFFF;
+      border: 1.5px solid #4F85A6;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(12, 50, 74, 0.05);
+    }
+    .log-title { font-size: 0.72rem; font-weight: 700; color: #0C324A; margin-bottom: 4px; }
+    .log-last { font-size: 1.05rem; font-weight: 800; color: #0C324A; }
+    .log-hint { font-size: 0.76rem; color: #2C5873; margin-top: 3px; line-height: 1.45; }
+    .log-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .log-field span { display: block; font-size: 0.68rem; color: #2C5873; margin-bottom: 3px; }
+    .log-field input {
+      width: 100%;
+      font-size: 16px;
+      padding: 10px 12px;
+      border: 1.5px solid #4F85A6;
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: #0C324A;
+      font-family: inherit;
+    }
+    .log-field input:focus { outline: none; border-color: #0C324A; box-shadow: 0 0 0 3px rgba(103, 156, 188, 0.35); }
+    .log-actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+    .log-save {
+      background: #0C324A;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .log-save:active { transform: scale(0.97); }
+    .log-msg { font-size: 0.78rem; font-weight: 700; color: #2C5873; }
+
+    .reset-btn.copy-btn {
+      background: #FFFFFF;
+      color: #0C324A;
+      border: 1.5px solid #0C324A;
+      box-shadow: none;
+    }
+    .reset-btn.copy-btn:disabled { background: #f5f3f1; color: #6b8294; border-color: #B9D9DB; opacity: 1; }
+
+    .copy-area {
+      width: 100%;
+      min-height: 190px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #0C324A;
+      background: #f5f3f1;
+      border: 1.5px solid #4F85A6;
+      border-radius: 12px;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .confirm-ok.copy-ok { background: #0C324A; box-shadow: 0 4px 14px rgba(12, 50, 74, 0.3); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+      transform: translate(-50%, 16px);
+      background: #0C324A;
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(12, 50, 74, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 200;
+      max-width: 88vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
 </head>
 <body>
@@ -1136,7 +1228,7 @@
     <div class="brand-bar">
       <div class="brand-title">
         <span><svg class="ico i-brand" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h3M19 12h3M5 8.5v7M19 8.5v7M7 6v12M17 6v12M7 12h10"/></svg> 24/7 FITNESS</span>
-        <span class="badge">全身排程</span>
+        <span class="badge">上下肢分化</span>
       </div>
       <button class="rules-btn" onclick="toggleRules(true)"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 3h5M12 3v2.5M18 7l1.5-1.5"/></svg> 休息與原則</button>
     </div>
@@ -1145,15 +1237,19 @@
     <div class="day-selector">
       <button class="day-btn active" onclick="switchDay(1)">
         <span class="day-label">Day 1</span>
-        <span class="day-sub">推與臀腿主導</span>
+        <span class="day-sub">下肢 A</span>
       </button>
       <button class="day-btn" onclick="switchDay(2)">
         <span class="day-label">Day 2</span>
-        <span class="day-sub">拉與背臀主導</span>
+        <span class="day-sub">上肢 A</span>
       </button>
       <button class="day-btn" onclick="switchDay(3)">
         <span class="day-label">Day 3</span>
-        <span class="day-sub">綜合與核心</span>
+        <span class="day-sub">下肢 B</span>
+      </button>
+      <button class="day-btn" onclick="switchDay(4)">
+        <span class="day-label">Day 4</span>
+        <span class="day-sub">上肢 B</span>
       </button>
     </div>
   </header>
@@ -1173,7 +1269,7 @@
     <div class="home-mode" id="homeMode">
       <div class="home-mode-text">
         <div class="home-mode-title"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg> 居家模式</div>
-        <div class="home-mode-sub" id="homeModeSub">今日 6 項主訓練一鍵改用居家版</div>
+        <div class="home-mode-sub" id="homeModeSub">今日主訓練一鍵改用居家版</div>
       </div>
       <button class="home-switch" id="homeSwitch" role="switch" aria-checked="false" aria-label="居家模式" onclick="toggleHomeMode()"><span class="home-knob"></span></button>
     </div>
@@ -1186,6 +1282,7 @@
     <!-- Reset all checkmarks -->
     <div class="reset-section">
       <div class="reset-hint" id="resetHint"></div>
+      <button class="reset-btn copy-btn" id="copyLogBtn" onclick="copyLog()"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg> 複製重量記錄</button>
       <button class="reset-btn" id="resetBtn" onclick="openResetConfirm('checks')"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v4.5h4.5"/></svg> 取消所有勾選</button>
       <button class="reset-btn" id="resetVariantsBtn" onclick="openResetConfirm('variants')"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg> 重設所有替代方案為原定</button>
     </div>
@@ -1227,6 +1324,23 @@
         <div class="spec-card">
           <div class="spec-label">建議組間休息</div>
           <div class="spec-val" id="dSpecRest">-</div>
+        </div>
+      </div>
+
+      <!-- Last weight log (main workout only) -->
+      <div class="log-card" id="dLogCard">
+        <div class="log-title"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg> 上次重量</div>
+        <div class="log-last" id="dLogLast">尚無記錄</div>
+        <div class="log-hint" id="dLogHint"></div>
+        <div class="log-inputs">
+          <label class="log-field"><span>今次重量 (kg)</span>
+            <input id="dLogKg" type="number" inputmode="decimal" step="0.5" min="0" placeholder="例如 40"></label>
+          <label class="log-field"><span>次數／秒數</span>
+            <input id="dLogReps" type="number" inputmode="numeric" step="1" min="0" placeholder="例如 10"></label>
+        </div>
+        <div class="log-actions">
+          <button class="log-save" onclick="saveWeightLog()">儲存記錄</button>
+          <span class="log-msg" id="dLogMsg"></span>
         </div>
       </div>
 
@@ -1278,6 +1392,9 @@
         <li><strong>Zone 2 有氧心肺：</strong> 保持在「可交談但微喘」的強度；若感不適請主動降低坡度、阻力或速度。</li>
         <li><strong><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 2.5-6.5 7-6.5 0 4-2.5 6.5-7 6.5z"/><path d="M12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg> 新手第一次：</strong> 每個動作先用最輕重量做 1–2 組熟悉姿勢，覺得穩定才加重；每組完成時仍留有 2–3 下餘力。</li>
         <li><strong><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 2.5-6.5 7-6.5 0 4-2.5 6.5-7 6.5z"/><path d="M12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg> 新手版：</strong> 標有此標籤的方案是較易上手的版本，不確定時優先選它。</li>
+        <li><strong>四天排程：</strong> 建議週一 下肢 A、週二 上肢 A、週四 下肢 B、週五 上肢 B。每節重訓後做 20 分鐘 Zone 2 有氧；標示「選做」的手臂動作，時間緊可以跳過。</li>
+        <li><strong>適應期：</strong> 頭兩週每個動作先做 2 組，適應後再加到頁面建議的組數，比較容易堅持。</li>
+        <li><strong>上次重量：</strong> 在動作詳情填寫重量和次數並儲存，下次會顯示「上次」。每組都做到次數上限後，才加最小一級重量。記錄只存在這部手機的瀏覽器，可用最底的「複製重量記錄」備份。</li>
         <li><strong>找不到器材：</strong> 動作內的器材圖示只是簡化示意，實物外觀會因品牌而異；請點「看器材相片」對照，仍找不到就換同一項的其他方案。</li>
       </ul>
     </div>
@@ -1296,6 +1413,24 @@
       </div>
     </div>
   </div>
+
+  <!-- Copy log modal (fallback when the browser blocks clipboard access) -->
+  <div class="modal-overlay" id="copyModal" onclick="closeCopyModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-title">
+        <span>複製重量記錄</span>
+        <span class="modal-close" onclick="closeCopyModal()">&times;</span>
+      </div>
+      <p class="modal-text">這個瀏覽器不允許自動複製。請長按下面的文字全選後拷貝，或按「全選並複製」再試一次。</p>
+      <textarea class="copy-area" id="copyText" readonly></textarea>
+      <div class="confirm-actions">
+        <button class="confirm-cancel" onclick="closeCopyModal()">關閉</button>
+        <button class="confirm-ok copy-ok" onclick="copyFromModal()">全選並複製</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     // ---------- Equipment library (schematic icons + how to recognise them) ----------
@@ -1652,366 +1787,1805 @@
           '<line class="t" x1="98" y1="38" x2="94" y2="74"/>' +
           '<line class="s" x1="80" y1="76" x2="72" y2="88"/>' +
           '<line class="t" x1="26" y1="90" x2="116" y2="90"/>')
+      },
+      calf_raise: {
+        zh: "提踵機（坐姿／站姿）", en: "Calf Raise Machine (Seated / Standing)", zone: ZONE_MACHINE, q: "seated calf raise machine gym",
+        look: "坐姿版：膝蓋壓在膝墊下，前腳掌踩踏板，用小腿向上推；站姿版：肩膀頂在墊下站直，踮腳尖向上。",
+        svg: mkSvg("Calf Raise Machine",
+          '<line class="t" x1="26" y1="62" x2="62" y2="62"/>' +
+          '<line class="s" x1="44" y1="62" x2="44" y2="92"/>' +
+          '<rect class="a" x="68" y="46" width="26" height="9" rx="4"/>' +
+          '<line class="s" x1="94" y1="50" x2="104" y2="50"/>' +
+          '<line class="ta" x1="84" y1="82" x2="112" y2="74"/>' +
+          '<line class="s" x1="104" y1="60" x2="118" y2="60"/>' +
+          '<rect class="f" x="118" y="26" width="28" height="64" rx="3"/>')
+      },
+      hip_adductor: {
+        zh: "坐姿髖內收機", en: "Hip Adductor Machine", zone: ZONE_MACHINE,
+        look: "坐著，膝蓋內側各有一塊墊，向中間合攏；常與外展機是同一台，要把墊換到內收位置。",
+        svg: mkSvg("Hip Adductor Machine",
+          '<rect class="f" x="64" y="14" width="32" height="40" rx="6"/>' +
+          '<rect class="f" x="58" y="54" width="44" height="10" rx="4"/>' +
+          '<line class="s" x1="80" y1="64" x2="80" y2="92"/>' +
+          '<rect class="a" x="70" y="46" width="8" height="24" rx="3"/><rect class="a" x="82" y="46" width="8" height="24" rx="3"/>' +
+          '<path class="s" d="M70 62 L40 76"/><path class="s" d="M90 62 L120 76"/>' +
+          '<circle class="f" cx="38" cy="77" r="4"/><circle class="f" cx="122" cy="77" r="4"/>')
       }
     };
 
     // Complete structured workout data with precise intensity specifications
-    // 每個動作：en = 英文名稱、eq = 器材 key（可多個）、novice = 新手提點、beginner = 新手友善替代方案
+    // 四天上下肢分化：每個類別 4 個方案（原定、替代 A、替代 B、居家）
+    // 每個動作：en = 英文名稱、eq = 器材 key、novice = 新手提點、beginner = 新手友善方案
     const workoutData = {
-      1: {
-        title: "Day 1：全身推與臀腿主導",
-        subtitle: "建議安排：週一 或 週二",
-        meta: ["3 項動態熱身", "6 項力量＋Zone 2", "3 項放鬆伸展"],
-        warmup: [
+      "1": {
+        "title": "Day 1：下肢 A（股四頭肌＋腿後肌＋臀）",
+        "subtitle": "建議安排：週一",
+        "meta": [
+          "3 項動態熱身",
+          "5 項力量",
+          "20 分鐘 Zone 2 有氧",
+          "3 項放鬆伸展"
+        ],
+        "warmup": [
           {
-            title: "開髖深蹲", en: "Squat to Stand",
-            target: "髖、腿後側與踝關節活動",
-            weight: "自體體重 · 10 次",
-            rest: "動作流暢不間斷",
-            tips: "屈髖摸腳趾、下蹲打開膝蓋，再站起伸展腿後側，保持動作流暢節奏。",
-            novice: "摸不到腳趾沒問題，手摸到小腿就可以；動作慢一點。"
+            "title": "開髖深蹲",
+            "en": "Squat to Stand",
+            "target": "髖、腿後側與踝關節活動",
+            "weight": "自體體重 · 10 次",
+            "rest": "動作流暢不間斷",
+            "tips": "屈髖摸腳趾、下蹲打開膝蓋，再站起伸展腿後側，保持動作流暢節奏。",
+            "novice": "摸不到腳趾沒問題，手摸到小腿就可以；動作慢一點。"
           },
           {
-            title: "世界最好伸展", en: "World's Greatest Stretch",
-            target: "髖屈肌、臀部與胸椎",
-            weight: "自體體重 · 每側 6 次",
-            rest: "左右交替",
-            tips: "弓箭步下沉後，同側手臂向上伸展並轉體，順應關節活動度，不要勉強硬扭腰。",
-            novice: "動作步驟較多，先放慢；失去平衡時用手按地面，轉體幅度不用大。"
+            "title": "世界最好伸展",
+            "en": "World's Greatest Stretch",
+            "target": "髖屈肌、臀部與胸椎",
+            "weight": "自體體重 · 每側 6 次",
+            "rest": "左右交替",
+            "tips": "弓箭步下沉後，同側手臂向上伸展並轉體，順應關節活動度，不要勉強硬扭腰。",
+            "novice": "動作步驟較多，先放慢；失去平衡時用手按地面，轉體幅度不用大。"
           },
           {
-            title: "肩臂環繞與擴胸", en: "Arm Circles & Chest Hugs",
-            target: "肩關節與胸部活動度",
-            weight: "自體體重 · 順逆時針各 15 圈 ＋ 擴胸 15 次",
-            rest: "自主調整",
-            tips: "幅度由小至大自然伸展，肩膀全程保持下沉放鬆，不聳肩。",
-            novice: "由小圈開始，覺得肩膀緊就不要再加大。"
+            "title": "臀橋",
+            "en": "Glute Bridge",
+            "target": "臀大肌神經啟動",
+            "weight": "自體體重 · 15 次 (頂峰停1秒)",
+            "rest": "連續節奏",
+            "tips": "雙腳掌踩實地墊，由臀部發力推起骨盆，頂端微夾臀，不以腰部向上過度拱起。",
+            "novice": "感覺腰痛就把腳靠近臀部，推高的幅度小一點。"
           }
         ],
-        main: [
+        "main": [
           {
-            category: "01. 下肢推 (腿部/臀部)",
-            target: "股四頭肌、臀大肌",
-            variants: [
-              { name: "器械腿部推舉", en: "Leg Press Machine", eq: ["leg_press"], weight: "40–50 kg，4 組 × 10–12 下", rest: "60–90 秒", tips: "膝蓋全程跟隨腳尖方向，下降至舒適深度，推到底不鎖死膝關節。", novice: "先調椅背，使膝蓋彎到約 90° 時背仍貼著椅；腳放在踏板中間；第一組用最輕重量。完成後記得先把安全卡榫 (Safety Stop) 扣好才起身。" },
-              { name: "史密斯深蹲 / 斜蹲機", en: "Smith Machine Squat / Hack Squat Machine", q: "Smith Machine Squat", eq: ["smith"], weight: "空槓或加片 10–20 kg，4 組 × 10–12 下", rest: "60–90 秒", tips: "背部貼實椅背或軌道，核心收緊，骨盆維持中立下蹲。", novice: "先用空槓；腳稍微站在槓的前方一點；要放槓時轉動手腕，把槓扣到掛鉤 (Hook) 上才算安全。" },
-              { name: "啞鈴分腿蹲", en: "Dumbbell Split Squat", beginner: true, eq: ["dumbbell"], weight: "每手 4–6 kg，3 組 × 每側 8–10 下", rest: "60–90 秒", tips: "前後腳站成弓步，後腳放在地面不用抬高；上下垂直蹲起，前腳掌均勻受力，避免借力彈起。", novice: "新手版：後腳不用墊高。可以一手扶著架或牆穩定，先徒手或用 2–4 kg 開始。" },
-              { name: "保加利亞分腿蹲", en: "Bulgarian Split Squat (Rear Foot on Chair)", q: "Bodyweight Bulgarian Split Squat", eq: ["chair"], weight: "自體體重（可雙手抱背包加重），3 組 × 每側 10–12 下", rest: "60–90 秒", tips: "後腳腳背放在椅面，前腳向前踏約一大步；身體垂直下降至前大腿接近水平，前膝跟隨腳尖方向，用前腳腳跟發力站起。", novice: "椅子要靠牆防滑；前腳太近會令膝蓋過度前推，太遠會拉扯後腳髖前側，先試幾下找出舒適距離。" }
+            "category": "01. 下肢推 (股四頭肌/臀)",
+            "target": "股四頭肌、臀大肌",
+            "variants": [
+              {
+                "name": "器械腿部推舉",
+                "en": "Leg Press Machine",
+                "eq": [
+                  "leg_press"
+                ],
+                "weight": "40–50 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "膝蓋全程跟隨腳尖方向，下降至舒適深度，推到底不鎖死膝關節。",
+                "novice": "先調椅背，使膝蓋彎到約 90° 時背仍貼著椅；腳放在踏板中間；第一組用最輕重量。完成後記得先把安全卡榫 (Safety Stop) 扣好才起身。"
+              },
+              {
+                "name": "史密斯深蹲 / 斜蹲機",
+                "en": "Smith Machine Squat / Hack Squat Machine",
+                "q": "Smith Machine Squat",
+                "eq": [
+                  "smith"
+                ],
+                "weight": "空槓或加片 10–20 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "背部貼實椅背或軌道，核心收緊，骨盆維持中立下蹲。",
+                "novice": "先用空槓；腳稍微站在槓的前方一點；要放槓時轉動手腕，把槓扣到掛鉤 (Hook) 上才算安全。"
+              },
+              {
+                "name": "啞鈴分腿蹲",
+                "en": "Dumbbell Split Squat",
+                "beginner": true,
+                "eq": [
+                  "dumbbell"
+                ],
+                "weight": "每手 4–6 kg，3 組 × 每側 8–10 下",
+                "rest": "60–90 秒",
+                "tips": "前後腳站成弓步，後腳放在地面不用抬高；上下垂直蹲起，前腳掌均勻受力，避免借力彈起。",
+                "novice": "新手版：後腳不用墊高。可以一手扶著架或牆穩定，先徒手或用 2–4 kg 開始。"
+              },
+              {
+                "name": "保加利亞分腿蹲",
+                "en": "Bulgarian Split Squat (Rear Foot on Chair)",
+                "q": "Bodyweight Bulgarian Split Squat",
+                "eq": [
+                  "chair"
+                ],
+                "weight": "自體體重（可雙手抱背包加重），3 組 × 每側 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "後腳腳背放在椅面，前腳向前踏約一大步；身體垂直下降至前大腿接近水平，前膝跟隨腳尖方向，用前腳腳跟發力站起。",
+                "novice": "椅子要靠牆防滑；前腳太近會令膝蓋過度前推，太遠會拉扯後腳髖前側，先試幾下找出舒適距離。"
+              }
             ]
           },
           {
-            category: "02. 上肢推 (胸/三頭)",
-            target: "胸大肌、三頭肌",
-            variants: [
-              { name: "坐姿器械胸推", en: "Chest Press Machine", eq: ["chest_press"], weight: "15–20 kg，3 組 × 10–12 下", rest: "60–90 秒", tips: "核心輕收、肩胛骨後收下沉穩定；手肘不要過度外展外擴，推起時不鎖死手肘。", novice: "先調座椅，使把手與胸口同高；肩膀貼椅背；不用急於加重量。" },
-              { name: "滑輪胸推", en: "Cable Chest Press", eq: ["cable"], weight: "每側滑輪 7.5–10 kg，3 組 × 10–12 下", rest: "60–90 秒", tips: "前後腳站姿保持抗扭轉穩定，將滑輪沿著胸前弧線往前推。", novice: "較難穩定，腳站穩再推；難控制就先用上面的胸推機。" },
-              { name: "平躺啞鈴臥推", en: "Dumbbell Bench Press", eq: ["dumbbell", "bench"], weight: "每手 7–9 kg，3 組 × 10–12 下", rest: "60–90 秒", tips: "啞鈴下降至胸口兩側，手肘與身體夾角約 45–60 度，穩推起。", novice: "先坐在凳上把啞鈴放大腿上，躺下時用膝蓋頂一下送上胸口；新手建議從 5 kg 起，不熟可先用胸推機。" },
-              { name: "慢速掌上壓", en: "Tempo Push-Up", q: "Tempo Push-Up", eq: ["mat"], weight: "自體體重，3 秒下降，3 組 × 8–12 下", rest: "60–90 秒", tips: "雙手略寬於肩，身體由頭至腳跟成一直線；用 3 秒下降至胸口接近地面，手肘與身體約 45°，吐氣推起。", novice: "未能完成指定下數可改為雙手撐梳化或枱邊的上斜版本；腰部下沉或聳肩代表要減少下數。" }
+            "category": "02. 下肢拉 (腿後肌群)",
+            "target": "腿後側肌群",
+            "variants": [
+              {
+                "name": "坐姿腿後勾",
+                "en": "Seated Leg Curl Machine",
+                "eq": [
+                  "leg_curl_seated"
+                ],
+                "weight": "20–25 kg，3 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "膝蓋對準轉軸，下壓到底時稍作停頓，緩慢控制離心回程。",
+                "novice": "調整椅背，使膝蓋對準機器的轉軸；滾輪墊放在小腿下方近腳踝；重量輕、速度慢。"
+              },
+              {
+                "name": "俯臥腿後勾",
+                "en": "Lying Leg Curl Machine",
+                "eq": [
+                  "leg_curl_lying"
+                ],
+                "weight": "15–20 kg，3 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "骨盆緊貼墊子避免腰部代償拱起，專注腿後側收縮。",
+                "novice": "膝蓋剛好在凳邊外；若感到腰拱起就減輕重量。"
+              },
+              {
+                "name": "啞鈴羅馬尼亞硬舉",
+                "en": "Dumbbell Romanian Deadlift (RDL)",
+                "q": "Dumbbell Romanian Deadlift",
+                "eq": [
+                  "dumbbell"
+                ],
+                "weight": "每手 8–10 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "以髖向後折（髖鉸鏈）為主，背部保持中立挺直，感受腿後側與臀部充分拉伸。",
+                "novice": "先徒手練「屁股向後推、背保持平」；再手持最輕啞鈴，啞鈴貼著大腿下滑，只到小腿中段。"
+              },
+              {
+                "name": "椅上單腳臀橋",
+                "en": "Elevated Single-Leg Glute Bridge (Heel on Chair)",
+                "q": "Single Leg Elevated Glute Bridge",
+                "eq": [
+                  "chair",
+                  "mat"
+                ],
+                "weight": "自體體重，3 組 × 每側 10–12 下",
+                "rest": "45–60 秒",
+                "tips": "仰臥，一腳腳跟放在椅邊，另一腳抬起；腳跟向下踩並微微向臀部方向拉，推起臀部至肩、髖、膝成一直線，頂部停 1 秒再慢慢放下。",
+                "novice": "大腿後側抽筋就先改雙腳版本；腰部不要過度拱起，發力感應在臀部和大腿後側。"
+              }
             ]
           },
           {
-            category: "03. 下肢拉 (腿後肌群)",
-            target: "腿後側肌群",
-            variants: [
-              { name: "坐姿腿後勾", en: "Seated Leg Curl Machine", eq: ["leg_curl_seated"], weight: "20–25 kg，3 組 × 12–15 下", rest: "45–60 秒", tips: "膝蓋對準轉軸，下壓到底時稍作停頓，緩慢控制離心回程。", novice: "調整椅背，使膝蓋對準機器的轉軸；滾輪墊放在小腿下方近腳踝；重量輕、速度慢。" },
-              { name: "俯臥腿後勾", en: "Lying Leg Curl Machine", eq: ["leg_curl_lying"], weight: "15–20 kg，3 組 × 12–15 下", rest: "45–60 秒", tips: "骨盆緊貼墊子避免腰部代償拱起，專注腿後側收縮。", novice: "膝蓋剛好在凳邊外；若感到腰拱起就減輕重量。" },
-              { name: "啞鈴羅馬尼亞硬舉", en: "Dumbbell Romanian Deadlift (RDL)", q: "Dumbbell Romanian Deadlift", eq: ["dumbbell"], weight: "每手 8–10 kg，3 組 × 10–12 下", rest: "60–90 秒", tips: "以髖向後折（髖鉸鏈）為主，背部保持中立挺直，感受腿後側與臀部充分拉伸。", novice: "先徒手練「屁股向後推、背保持平」；再手持最輕啞鈴，啞鈴貼著大腿下滑，只到小腿中段。" },
-              { name: "椅上單腳臀橋", en: "Elevated Single-Leg Glute Bridge (Heel on Chair)", q: "Single Leg Elevated Glute Bridge", eq: ["chair", "mat"], weight: "自體體重，3 組 × 每側 10–12 下", rest: "45–60 秒", tips: "仰臥，一腳腳跟放在椅邊，另一腳抬起；腳跟向下踩並微微向臀部方向拉，推起臀部至肩、髖、膝成一直線，頂部停 1 秒再慢慢放下。", novice: "大腿後側抽筋就先改雙腳版本；腰部不要過度拱起，發力感應在臀部和大腿後側。" }
+            "category": "03. 臀部 (臀大肌)",
+            "target": "臀大肌",
+            "variants": [
+              {
+                "name": "負重臀橋",
+                "en": "Weighted Glute Bridge",
+                "q": "Dumbbell Weighted Glute Bridge",
+                "eq": [
+                  "dumbbell",
+                  "mat"
+                ],
+                "weight": "啞鈴 10–15 kg 放髖部，3 組 × 10–12 下 (頂峰停 1 秒)",
+                "rest": "45–60 秒",
+                "tips": "仰臥屈膝，啞鈴橫放在髖骨上方並用雙手穩住；由臀部發力推起骨盆至肩、髖、膝成一直線，頂端夾臀再慢慢放下。",
+                "novice": "先做徒手臀橋熟悉動作；啞鈴下可墊毛巾避免壓痛；感覺腰酸代表推得太高，降低高度並專注夾臀。"
+              },
+              {
+                "name": "啞鈴臀推（背靠凳）",
+                "en": "Dumbbell Hip Thrust (Back on Bench)",
+                "q": "Dumbbell Hip Thrust Bench",
+                "eq": [
+                  "dumbbell",
+                  "bench"
+                ],
+                "weight": "啞鈴 12–16 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "上背靠在訓練凳邊緣，啞鈴放髖部；腳掌踩穩、膝蓋約 90°，用臀部把髖推到與肩、膝成一直線，頂端夾臀停 1 秒。",
+                "novice": "凳高約到肩胛骨下緣；啞鈴可墊毛巾；下巴微收、視線看向前方；有腰痛就改做地面臀橋。"
+              },
+              {
+                "name": "臀橋",
+                "en": "Glute Bridge",
+                "beginner": true,
+                "eq": [
+                  "mat"
+                ],
+                "weight": "自體體重，3 組 × 12–15 下 (頂峰停 2 秒)",
+                "rest": "45–60 秒",
+                "tips": "仰臥屈膝，腳掌踩地，由臀部發力推起骨盆，頂端夾臀停 2 秒再慢慢放下。",
+                "novice": "新手版：雙腳靠近臀部；用臀部推，不要用腰拱；感覺腰痛就降低高度。"
+              },
+              {
+                "name": "彈力帶臀橋",
+                "en": "Banded Glute Bridge",
+                "q": "Banded Glute Bridge",
+                "eq": [
+                  "flat_band",
+                  "mat"
+                ],
+                "weight": "彈力帶環套膝上方，3 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "把彈力帶打結成環套在膝蓋上方，雙腳與肩同寬；推起骨盆時膝蓋向外頂住彈力帶，頂端夾臀停 2 秒。",
+                "novice": "選最輕的阻力；膝蓋不要向內塌；沒有環狀彈力帶就把長條彈力帶兩端打結。"
+              }
             ]
           },
           {
-            category: "04. 核心 (腹直肌)",
-            target: "腹直肌、前側核心",
-            variants: [
-              { name: "地面捲腹", en: "Floor Crunch", beginner: true, eq: ["mat"], weight: "自體體重，3 組 × 15 下", rest: "30–45 秒", tips: "仰臥屈膝，用腹部把肩胛骨捲離地面，吐氣向上、吸氣放下，下背保持貼地。", novice: "新手版：雙手輕放耳旁或胸前，不要拉頭；肩胛骨離地即可，不用坐起。" },
-              { name: "坐姿腹肌機", en: "Ab Crunch Machine", eq: ["ab_machine"], weight: "20–25 kg，3 組 × 12–15 下", rest: "30–45 秒", tips: "胸椎主動屈曲捲腹，吐氣收緊腹肌，避免靠雙腿借力。", novice: "重量用輕一點，用肚子向下捲，不要用手臂拉。" },
-              { name: "反向捲腹", en: "Reverse Crunch", eq: ["mat"], weight: "徒手或夾 2–3 kg 啞鈴，3 組 × 15 下", rest: "30–45 秒", tips: "利用下腹主動將骨盆向胸口捲起，控制骨盆慢慢落回地面。", novice: "膝蓋保持彎曲，慢慢做，不要甩腿；做不到時可把雙手壓在臀部下方輔助。" },
-              { name: "收腹 V 字捲腹", en: "Tuck-Up (V-Sit Crunch)", q: "Tuck Up exercise", eq: ["mat"], weight: "自體體重，3 組 × 12–15 下", rest: "30–45 秒", tips: "仰臥，雙手伸過頭；吐氣時同時捲起上身並收膝，雙手觸碰小腿，再慢慢伸直回到起點，腳跟不完全放地。", novice: "頸部不要用力向前拉；未能做到全幅度可先把雙手放在身旁撐地輔助。" }
+            "category": "04. 小腿 (腓腸肌/比目魚肌)",
+            "target": "小腿肌群",
+            "variants": [
+              {
+                "name": "坐姿提踵機",
+                "en": "Seated Calf Raise Machine",
+                "eq": [
+                  "calf_raise"
+                ],
+                "weight": "20–30 kg，3 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "膝蓋壓在膝墊下固定，前腳掌踩踏板；腳跟向下伸展到底，再用小腿推到最高處停 1 秒，慢慢放下。",
+                "novice": "先用輕重量把全幅度做滿（底部拉伸、頂部停頓）；速度慢比重量重更重要；膝墊調到壓在大腿下端。"
+              },
+              {
+                "name": "腿推機提踵",
+                "en": "Leg Press Calf Raise",
+                "q": "Leg Press Calf Raise",
+                "eq": [
+                  "leg_press"
+                ],
+                "weight": "腿推機 40–50 kg，3 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "坐進腿推機，只用前腳掌踩在踏板下緣，膝蓋伸直但不鎖死；用腳踝把踏板推出，再慢慢放回。",
+                "novice": "腳跟懸空在踏板外；膝蓋保持微彎；用腳踝發力、不要用大腿推；做完先扣好安全卡榫 (Safety Stop) 才起身。"
+              },
+              {
+                "name": "啞鈴站姿提踵",
+                "en": "Dumbbell Standing Calf Raise",
+                "eq": [
+                  "dumbbell"
+                ],
+                "weight": "每手 8–12 kg，3 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "站在階梯或槓片邊緣，前腳掌著地，雙手各持一支啞鈴垂在身側；腳跟盡量下沉，再踮到最高處停 1 秒。",
+                "novice": "一手扶牆或架穩定；先徒手練習；腳跟要下沉夠深才有效。"
+              },
+              {
+                "name": "單腳提踵（階梯邊）",
+                "en": "Single-Leg Calf Raise (Step Edge)",
+                "q": "Single Leg Calf Raise Step",
+                "eq": [
+                  "step"
+                ],
+                "weight": "自體體重，3 組 × 每側 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "單腳站在穩固階梯邊緣，另一腳離地，手扶牆保持平衡；腳跟下沉到底，再踮到最高處停 1 秒。",
+                "novice": "雙手扶牆；做不到單腳就雙腳一起做；階梯要穩固、不滑。"
+              }
             ]
           },
           {
-            category: "05. 深層核心 (腹橫肌)",
-            target: "腹橫肌與深層腹壓控制",
-            variants: [
-              { name: "真空收腹", en: "Stomach Vacuum", eq: ["mat"], weight: "自體體重，3 組 × 吐氣後收緊 20 秒", rest: "30–45 秒", tips: "緩慢將所有空氣吐盡，像肚臍貼向脊椎一樣輕柔深層收緊腹壁。", novice: "先躺著做（仰臥屈膝）較易感覺；一開始 10–15 秒就可以，不用太用力。" },
-              { name: "四足跪姿真空收腹", en: "Quadruped Stomach Vacuum", eq: ["mat"], weight: "自體體重，3 組 × 20 秒", rest: "30–45 秒", tips: "背部保持平整中立，抗地心引力向上吸緊腹橫肌。", novice: "手在肩正下方、膝在髖正下方；背不要塌也不要拱。" },
-              { name: "前臂平板支撐", en: "Forearm Plank", beginner: true, eq: ["mat"], weight: "前臂支撐，3 組 × 20–30 秒", rest: "30–45 秒", tips: "前臂撐地，身體成一直線，不憋氣、不塌腰、臀部不翹高。", novice: "新手版：做不到 20 秒就膝蓋著地 (Knee Plank)；手肘在肩膀正下方。" },
-              { name: "熊爬支撐", en: "Bear Plank Hold", q: "Bear Plank Hold", eq: ["mat"], weight: "自體體重，3 組 × 30–40 秒", rest: "30–45 秒", tips: "四足跪姿，手在肩下、膝在髖下，腳趾撐地將膝蓋提離地面 2–3 cm；背部保持平坦，肚臍輕收向脊椎，維持穩定呼吸。", novice: "臀部翹高或背部下沉就把膝蓋放回地面休息；不要憋氣。" }
+            "category": "05. 核心 (穩定)",
+            "target": "腹橫肌、前側核心",
+            "variants": [
+              {
+                "name": "前臂平板支撐",
+                "en": "Forearm Plank",
+                "beginner": true,
+                "eq": [
+                  "mat"
+                ],
+                "weight": "前臂支撐，2 組 × 20–30 秒",
+                "rest": "30–45 秒",
+                "tips": "前臂撐地，身體成一直線，不憋氣、不塌腰、臀部不翹高。",
+                "novice": "新手版：做不到 20 秒就膝蓋著地 (Knee Plank)；手肘在肩膀正下方。"
+              },
+              {
+                "name": "真空收腹",
+                "en": "Stomach Vacuum",
+                "eq": [
+                  "mat"
+                ],
+                "weight": "自體體重，2 組 × 吐氣後收緊 20 秒",
+                "rest": "30–45 秒",
+                "tips": "緩慢將所有空氣吐盡，像肚臍貼向脊椎一樣輕柔深層收緊腹壁。",
+                "novice": "先躺著做（仰臥屈膝）較易感覺；一開始 10–15 秒就可以，不用太用力。"
+              },
+              {
+                "name": "四足跪姿真空收腹",
+                "en": "Quadruped Stomach Vacuum",
+                "eq": [
+                  "mat"
+                ],
+                "weight": "自體體重，2 組 × 20 秒",
+                "rest": "30–45 秒",
+                "tips": "背部保持平整中立，抗地心引力向上吸緊腹橫肌。",
+                "novice": "手在肩正下方、膝在髖正下方；背不要塌也不要拱。"
+              },
+              {
+                "name": "熊爬支撐",
+                "en": "Bear Plank Hold",
+                "q": "Bear Plank Hold",
+                "eq": [
+                  "mat"
+                ],
+                "weight": "自體體重，2 組 × 30–40 秒",
+                "rest": "30–45 秒",
+                "tips": "四足跪姿，手在肩下、膝在髖下，腳趾撐地將膝蓋提離地面 2–3 cm；背部保持平坦，肚臍輕收向脊椎，維持穩定呼吸。",
+                "novice": "臀部翹高或背部下沉就把膝蓋放回地面休息；不要憋氣。"
+              }
             ]
           },
           {
-            category: "06. 有氧心肺 (Zone 2)",
-            target: "心肺耐力與下肢協同",
-            variants: [
-              { name: "坡度跑步機", en: "Incline Treadmill Walk", eq: ["treadmill"], weight: "坡度 8–10%、速度 4.5–5.0 km/h · 20 分鐘", rest: "訓練結束", tips: "保持均勻呼吸與可交談的 Zone 2 強度，腳跟至腳尖自然滾動。", novice: "新手可由坡度 3–5%、速度 4.0–4.5 km/h 起步，再慢慢加；有安全夾 (Safety Clip) 的話夾在衣服上；手不要大力撐著扶手。" },
-              { name: "滑步機", en: "Elliptical Trainer (Cross Trainer)", q: "Elliptical Trainer", eq: ["elliptical"], weight: "阻力 6–8 級、踏頻 50–60 rpm · 20 分鐘", rest: "訓練結束", tips: "雙手握住活動手把帶動全身，踏頻維持穩定平順。", novice: "雙腳先踩穩踏板才開始踏；螢幕上 Resistance 是阻力、RPM 是踏頻，可先從低阻力開始。" },
-              { name: "室內划船機", en: "Rowing Machine (Indoor Rower)", q: "Indoor Rowing Machine", eq: ["rower"], weight: "阻力 4–5 級、划頻 20–24 spm (維持Zone 2) · 20 分鐘", rest: "訓練結束", tips: "腿部蹬腿發力 60%，再接髖部後仰與手臂拉槳，不單純用手臂硬拉。", novice: "動作順序是「腿 → 身體後仰 → 手臂」，回程相反；先把阻力 (Damper) 調低，慢慢熟悉順序；雙腳要固定在踏板的帶子裏。" },
-              { name: "低衝擊原地有氧", en: "Low-Impact Cardio (Marching / Step Touch)", q: "Low impact cardio workout at home no jumping", eq: ["home_space"], weight: "高抬膝踏步、左右踏步、側步觸地輪流做，每段 1 分鐘 · 20 分鐘", rest: "訓練結束", tips: "保持可以交談但微喘的 Zone 2 強度；手臂配合擺動，落地輕柔，不需跳躍。", novice: "太輕鬆就提高膝蓋或加快節奏；頭暈或胸口不適要立即停止。" }
+            "category": "06. 有氧心肺 (Zone 2 · 重訓後 20 分鐘)",
+            "target": "心肺耐力與下肢協同",
+            "variants": [
+              {
+                "name": "坡度跑步機",
+                "en": "Incline Treadmill Walk",
+                "eq": [
+                  "treadmill"
+                ],
+                "weight": "坡度 8–10%、速度 4.5–5.0 km/h · 20 分鐘",
+                "rest": "訓練結束",
+                "tips": "保持均勻呼吸與可交談的 Zone 2 強度，腳跟至腳尖自然滾動。",
+                "novice": "新手可由坡度 3–5%、速度 4.0–4.5 km/h 起步，再慢慢加；有安全夾 (Safety Clip) 的話夾在衣服上；手不要大力撐著扶手。"
+              },
+              {
+                "name": "滑步機",
+                "en": "Elliptical Trainer (Cross Trainer)",
+                "q": "Elliptical Trainer",
+                "eq": [
+                  "elliptical"
+                ],
+                "weight": "阻力 6–8 級、踏頻 50–60 rpm · 20 分鐘",
+                "rest": "訓練結束",
+                "tips": "雙手握住活動手把帶動全身，踏頻維持穩定平順。",
+                "novice": "雙腳先踩穩踏板才開始踏；螢幕上 Resistance 是阻力、RPM 是踏頻，可先從低阻力開始。"
+              },
+              {
+                "name": "室內划船機",
+                "en": "Rowing Machine (Indoor Rower)",
+                "q": "Indoor Rowing Machine",
+                "eq": [
+                  "rower"
+                ],
+                "weight": "阻力 4–5 級、划頻 20–24 spm (維持Zone 2) · 20 分鐘",
+                "rest": "訓練結束",
+                "tips": "腿部蹬腿發力 60%，再接髖部後仰與手臂拉槳，不單純用手臂硬拉。",
+                "novice": "動作順序是「腿 → 身體後仰 → 手臂」，回程相反；先把阻力 (Damper) 調低，慢慢熟悉順序；雙腳要固定在踏板的帶子裏。"
+              },
+              {
+                "name": "低衝擊原地有氧",
+                "en": "Low-Impact Cardio (Marching / Step Touch)",
+                "q": "Low impact cardio workout at home no jumping",
+                "eq": [
+                  "home_space"
+                ],
+                "weight": "高抬膝踏步、左右踏步、側步觸地輪流做，每段 1 分鐘 · 20 分鐘",
+                "rest": "訓練結束",
+                "tips": "保持可以交談但微喘的 Zone 2 強度；手臂配合擺動，落地輕柔，不需跳躍。",
+                "novice": "太輕鬆就提高膝蓋或加快節奏；頭暈或胸口不適要立即停止。"
+              }
             ]
           }
         ],
-        cooldown: [
+        "cooldown": [
           {
-            title: "大腿前側伸展", en: "Standing Quad Stretch",
-            target: "股四頭肌放鬆",
-            weight: "自體伸展 · 每側 30 秒",
-            rest: "左右切換",
-            tips: "骨盆微後傾，膝蓋垂直朝下併攏，不要借由拱腰來代償拉伸。",
-            novice: "站不穩可扶牆；或側躺把腳向臀部拉。"
+            "title": "大腿前側伸展",
+            "en": "Standing Quad Stretch",
+            "target": "股四頭肌放鬆",
+            "weight": "自體伸展 · 每側 30 秒",
+            "rest": "左右切換",
+            "tips": "骨盆微後傾，膝蓋垂直朝下併攏，不要借由拱腰來代償拉伸。",
+            "novice": "站不穩可扶牆；或側躺把腳向臀部拉。"
           },
           {
-            title: "眼鏡蛇式", en: "Cobra Pose",
-            target: "腹直肌與前側筋膜",
-            weight: "自體伸展 · 30 秒 × 2 組",
-            rest: "中間休息 10 秒",
-            tips: "手臂輕推上半身，雙肩遠離耳朵下沉，若下背感到壓迫請降低抬起幅度。",
-            novice: "可改用前臂撐地 (Sphinx Pose)，比較輕鬆。"
+            "title": "低弓步髖屈肌伸展",
+            "en": "Low Lunge Hip Flexor Stretch",
+            "target": "髖屈肌群與髂腰肌",
+            "weight": "自體伸展 · 每側 30 秒",
+            "rest": "左右切換",
+            "tips": "後膝可墊瑜珈墊，骨盆微後傾後重心輕微向前推，感受大腿根部伸展。",
+            "novice": "後膝墊毛巾或瑜伽墊；站不穩可雙手撐在前腳旁。"
           },
           {
-            title: "胸肌伸展", en: "Doorway Chest Stretch",
-            target: "胸大肌放鬆",
-            weight: "自體伸展 · 每側 30 秒",
-            rest: "左右切換",
-            tips: "前臂貼於牆面或門框支撐，身體以胸部為軸心輕輕轉開，勿硬扭肩關節。",
-            novice: "拉到微微緊就可以，不要拉到痛。"
+            "title": "仰臥脊椎扭轉",
+            "en": "Supine Spinal Twist",
+            "target": "腰方肌與腹外斜肌放鬆",
+            "weight": "自體伸展 · 每側 30 秒",
+            "rest": "左右交替",
+            "tips": "平躺將單膝引導向對側地面，兩側肩膀盡量貼平地面，溫和扭轉呼吸。",
+            "novice": "膝蓋不用碰到地面，下面墊個枕頭或毛巾支撐。"
           }
         ]
       },
-      2: {
-        title: "Day 2：全身拉與背臀主導",
-        subtitle: "建議安排：週三 或 週四",
-        meta: ["3 項動態熱身", "6 項力量＋Zone 2", "3 項放鬆伸展"],
-        warmup: [
+      "2": {
+        "title": "Day 2：上肢 A（推＋拉）",
+        "subtitle": "建議安排：週二",
+        "meta": [
+          "3 項動態熱身",
+          "5 項力量（＋1 項選做）",
+          "20 分鐘 Zone 2 有氧",
+          "3 項放鬆伸展"
+        ],
+        "warmup": [
           {
-            title: "貓牛式", en: "Cat-Cow Pose",
-            target: "脊椎與下背節段活動度",
-            weight: "自體體重 · 10 次循環",
-            rest: "配合深呼吸",
-            tips: "吸氣時胸口向前延展延展背部，吐氣時收腹圓背，避免過度下墜折腰。",
-            novice: "手在肩正下方、膝在髖正下方；動作跟呼吸走，不用做得很大。"
+            "title": "貓牛式",
+            "en": "Cat-Cow Pose",
+            "target": "脊椎與下背節段活動度",
+            "weight": "自體體重 · 10 次循環",
+            "rest": "配合深呼吸",
+            "tips": "吸氣時胸口向前延展延展背部，吐氣時收腹圓背，避免過度下墜折腰。",
+            "novice": "手在肩正下方、膝在髖正下方；動作跟呼吸走，不用做得很大。"
           },
           {
-            title: "彈力帶水平拉開", en: "Band Pull-Apart",
-            target: "後三角肌與菱形肌啟動",
-            weight: "輕量彈力帶 · 15 次",
-            rest: "連續執行",
-            tips: "手臂平舉於胸前高度，向兩側拉開時輕夾背後肩胛骨，不縮頸聳肩。",
-            novice: "選最輕的彈力帶；找不到的話，先用空手做「肩胛骨向後夾」代替。"
+            "title": "彈力帶水平拉開",
+            "en": "Band Pull-Apart",
+            "target": "後三角肌與菱形肌啟動",
+            "weight": "輕量彈力帶 · 15 次",
+            "rest": "連續執行",
+            "tips": "手臂平舉於胸前高度，向兩側拉開時輕夾背後肩胛骨，不縮頸聳肩。",
+            "novice": "選最輕的彈力帶；找不到的話，先用空手做「肩胛骨向後夾」代替。"
           },
           {
-            title: "側向弓步", en: "Lateral Lunge",
-            target: "髖關節、內收肌與臀中肌",
-            weight: "自體體重 · 每側 8 次",
-            rest: "左右交替",
-            tips: "重心往單側下坐時臀部向後推，支撐腳膝蓋對準腳尖，保持軀幹挺直。",
-            novice: "步幅小一點，下蹲淺一點；膝蓋和腳尖同方向。"
+            "title": "肩臂環繞與擴胸",
+            "en": "Arm Circles & Chest Hugs",
+            "target": "肩關節與胸部活動度",
+            "weight": "自體體重 · 順逆時針各 15 圈 ＋ 擴胸 15 次",
+            "rest": "自主調整",
+            "tips": "幅度由小至大自然伸展，肩膀全程保持下沉放鬆，不聳肩。",
+            "novice": "由小圈開始，覺得肩膀緊就不要再加大。"
           }
         ],
-        main: [
+        "main": [
           {
-            category: "01. 上肢垂直拉 (背闊肌)",
-            target: "背闊肌、大圓肌",
-            variants: [
-              { name: "滑輪下拉", en: "Lat Pulldown Machine", eq: ["lat_pulldown"], weight: "20–25 kg，4 組 × 10–12 下", rest: "60–90 秒", tips: "先沉肩下壓肩胛骨，再順勢將手肘向下帶至上胸；嚴禁後仰甩腰或下拉至頸後。", novice: "先把大腿墊調到壓緊大腿；握距比肩稍寬；拉向上胸，不要拉到頸後；重量用輕一點。" },
-              { name: "單臂滑輪下拉", en: "Single-Arm Cable Pulldown", eq: ["cable"], weight: "每側 10–12.5 kg，4 組 × 每側 10–12 下", rest: "60–90 秒", tips: "專注單側背闊肌行程拉滿與下壓擠壓感，軀幹保持不偏轉。", novice: "要換上單把手 (Single Handle)；另一手扶著架穩定；不熟可先用上面的高位下拉機。" },
-              { name: "輔助引體向上", en: "Assisted Pull-Up / Chin-Up Machine", q: "Assisted Pull Up Machine", eq: ["assist_pullup"], weight: "輔助重量 35–40 kg，4 組 × 8–10 下", rest: "60–90 秒", tips: "雙手與肩同寬，手肘向下拉帶動身體上升，頂峰胸口輕觸單槓。", novice: "輔助重量愈大愈容易：做不到 8 下就再加輔助重量；膝蓋或雙腳踩在踏板上，先沉肩再向上拉。" },
-              { name: "彈力帶過頭下拉", en: "Banded Overhead Pulldown (Pull-Apart)", q: "Resistance band overhead lat pulldown pull apart", eq: ["flat_band"], weight: "中阻力長條彈力帶，3 組 × 12–15 下", rest: "60 秒", tips: "跪姿或站姿，雙手握住彈力帶舉過頭，手距略寬於肩；把帶向兩側拉開，同時手肘向下拉至頭部兩側略低位置，感覺背闊肌收緊，再慢慢回到頂部。", novice: "太輕就把帶在掌心多繞一圈縮短手距；肩膀不要聳起，下拉時想像把手肘放入後褲袋，腰部不要拱起。" }
+            "category": "01. 水平推 (胸/三頭)",
+            "target": "胸大肌、三頭肌",
+            "variants": [
+              {
+                "name": "坐姿器械胸推",
+                "en": "Chest Press Machine",
+                "eq": [
+                  "chest_press"
+                ],
+                "weight": "15–20 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "核心輕收、肩胛骨後收下沉穩定；手肘不要過度外展外擴，推起時不鎖死手肘。",
+                "novice": "先調座椅，使把手與胸口同高；肩膀貼椅背；不用急於加重量。"
+              },
+              {
+                "name": "滑輪胸推",
+                "en": "Cable Chest Press",
+                "eq": [
+                  "cable"
+                ],
+                "weight": "每側滑輪 7.5–10 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "前後腳站姿保持抗扭轉穩定，將滑輪沿著胸前弧線往前推。",
+                "novice": "較難穩定，腳站穩再推；難控制就先用上面的胸推機。"
+              },
+              {
+                "name": "平躺啞鈴臥推",
+                "en": "Dumbbell Bench Press",
+                "eq": [
+                  "dumbbell",
+                  "bench"
+                ],
+                "weight": "每手 7–9 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "啞鈴下降至胸口兩側，手肘與身體夾角約 45–60 度，穩推起。",
+                "novice": "先坐在凳上把啞鈴放大腿上，躺下時用膝蓋頂一下送上胸口；新手建議從 5 kg 起，不熟可先用胸推機。"
+              },
+              {
+                "name": "慢速掌上壓",
+                "en": "Tempo Push-Up",
+                "q": "Tempo Push-Up",
+                "eq": [
+                  "mat"
+                ],
+                "weight": "自體體重，3 秒下降，3 組 × 8–12 下",
+                "rest": "60–90 秒",
+                "tips": "雙手略寬於肩，身體由頭至腳跟成一直線；用 3 秒下降至胸口接近地面，手肘與身體約 45°，吐氣推起。",
+                "novice": "未能完成指定下數可改為雙手撐梳化或枱邊的上斜版本；腰部下沉或聳肩代表要減少下數。"
+              }
             ]
           },
           {
-            category: "02. 臀部外展 (臀中肌)",
-            target: "臀中肌、髖外展肌群",
-            variants: [
-              { name: "坐姿臀部外展", en: "Seated Hip Abduction Machine", eq: ["hip_abductor"], weight: "30–35 kg，4 組 × 12–15 下", rest: "45–60 秒", tips: "背部可微前傾，骨盆維持中立，由髖部帶動向兩側打開，頂端停頓 1 秒。", novice: "坐正，膝外側貼墊；重量先用輕；慢慢打開、慢慢收回。" },
-              { name: "側躺抬腿", en: "Side-Lying Leg Raise", beginner: true, eq: ["mat"], weight: "自體體重，4 組 × 每側 12–15 下", rest: "45–60 秒", tips: "側躺身體成一直線，上方腿向上抬至髖部高度再慢慢放下，骨盆不向後翻。", novice: "新手版：取代滑輪站姿髖外展；腳尖朝前，不要朝上；抬到髖高即可。" },
-              { name: "彈力帶側跨步 / 蚌殼式", en: "Banded Lateral Walk / Clamshell", q: "Banded Clamshell Exercise", eq: ["band"], weight: "中阻力環狀彈力帶，4 組 × 15–20 下", rest: "45–60 秒", tips: "彈力帶套在膝關節上方，維持骨盆水平不轉動，感受臀外側酸脹感。", novice: "先做蚌殼式 (Clamshell，側躺打開膝蓋) 較易；側走時微微下蹲，步幅小。" },
-              { name: "彈力帶站姿髖外展", en: "Standing Banded Hip Abduction", q: "Standing resistance band hip abduction", eq: ["flat_band", "chair"], weight: "中阻力長條彈力帶（兩端打結成環），3 組 × 每側 12–15 下", rest: "45–60 秒", tips: "把帶兩端打結成環，一端踩在支撐腳下，另一端套住活動腳腳踝；身體保持直立，活動腳向外側抬起約 30–45°，頂部停 1 秒再慢慢放下。", novice: "一手輕扶椅背保持平衡；上身不要向對側傾斜，腳尖向前不要外轉，發力感應在臀部外側。" }
+            "category": "02. 垂直拉 (背闊肌)",
+            "target": "背闊肌、大圓肌",
+            "variants": [
+              {
+                "name": "滑輪下拉",
+                "en": "Lat Pulldown Machine",
+                "eq": [
+                  "lat_pulldown"
+                ],
+                "weight": "20–25 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "先沉肩下壓肩胛骨，再順勢將手肘向下帶至上胸；嚴禁後仰甩腰或下拉至頸後。",
+                "novice": "先把大腿墊調到壓緊大腿；握距比肩稍寬；拉向上胸，不要拉到頸後；重量用輕一點。"
+              },
+              {
+                "name": "單臂滑輪下拉",
+                "en": "Single-Arm Cable Pulldown",
+                "eq": [
+                  "cable"
+                ],
+                "weight": "每側 10–12.5 kg，3 組 × 每側 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "專注單側背闊肌行程拉滿與下壓擠壓感，軀幹保持不偏轉。",
+                "novice": "要換上單把手 (Single Handle)；另一手扶著架穩定；不熟可先用上面的高位下拉機。"
+              },
+              {
+                "name": "輔助引體向上",
+                "en": "Assisted Pull-Up / Chin-Up Machine",
+                "q": "Assisted Pull Up Machine",
+                "eq": [
+                  "assist_pullup"
+                ],
+                "weight": "輔助重量 35–40 kg，3 組 × 8–10 下",
+                "rest": "60–90 秒",
+                "tips": "雙手與肩同寬，手肘向下拉帶動身體上升，頂峰胸口輕觸單槓。",
+                "novice": "輔助重量愈大愈容易：做不到 8 下就再加輔助重量；膝蓋或雙腳踩在踏板上，先沉肩再向上拉。"
+              },
+              {
+                "name": "彈力帶過頭下拉",
+                "en": "Banded Overhead Pulldown (Pull-Apart)",
+                "q": "Resistance band overhead lat pulldown pull apart",
+                "eq": [
+                  "flat_band"
+                ],
+                "weight": "中阻力長條彈力帶，3 組 × 12–15 下",
+                "rest": "60 秒",
+                "tips": "跪姿或站姿，雙手握住彈力帶舉過頭，手距略寬於肩；把帶向兩側拉開，同時手肘向下拉至頭部兩側略低位置，感覺背闊肌收緊，再慢慢回到頂部。",
+                "novice": "太輕就把帶在掌心多繞一圈縮短手距；肩膀不要聳起，下拉時想像把手肘放入後褲袋，腰部不要拱起。"
+              }
             ]
           },
           {
-            category: "03. 上肢水平拉 (中上背)",
-            target: "中背、菱形肌、中斜方肌",
-            variants: [
-              { name: "坐姿划船", en: "Seated Cable Row", eq: ["seated_row"], weight: "17.5–22.5 kg，3 組 × 10–12 下", rest: "45–60 秒", tips: "軀幹保持挺拔穩定，手肘貼近身體向後帶，肩胛骨往脊椎方向輕收夾緊。", novice: "腳踩踏板時膝蓋微彎；挺胸，手肘貼身往後拉，不要用背向後仰借力。" },
-              { name: "胸部支撐划船機", en: "Chest-Supported Row Machine", eq: ["chest_row"], weight: "15–20 kg，3 組 × 10–12 下", rest: "45–60 秒", tips: "胸口靠穩護墊避免下背代償，手肘向後拉並頂峰收縮。", novice: "胸口貼穩軟墊；肩膀不要聳；先用輕重量找到感覺。" },
-              { name: "單臂啞鈴划船", en: "One-Arm Dumbbell Row", eq: ["dumbbell", "bench"], weight: "每手 8–10 kg，3 組 × 每側 10–12 下", rest: "45–60 秒", tips: "單手支撐於臥推椅，脊椎中立平直，手肘朝臀部方向弧線拉起。", novice: "一手一膝撐在凳上，背保持平；啞鈴向髖部拉，不要轉身。" },
-              { name: "彈力帶坐姿划船", en: "Seated Resistance Band Row", q: "Seated resistance band row", eq: ["flat_band", "mat"], weight: "中阻力長條彈力帶，3 組 × 12–15 下", rest: "60–90 秒", tips: "坐在墊上雙腿伸直、膝蓋微屈，彈力帶中段繞過雙腳腳掌；挺胸坐直，先把肩胛骨向後下收，再把手肘沿身體兩側向後拉至腰旁，停 1 秒後慢慢放回。", novice: "帶太鬆就把兩端在手上多繞一圈；上身不要向後倒借力，頸和肩保持放鬆。" }
+            "category": "03. 垂直推 (肩)",
+            "target": "三角肌前中束",
+            "variants": [
+              {
+                "name": "器械肩推",
+                "en": "Shoulder Press Machine",
+                "eq": [
+                  "shoulder_press"
+                ],
+                "weight": "10–15 kg，3 組 × 10–12 下",
+                "rest": "45–60 秒",
+                "tips": "背部貼穩椅背，核心輕收；推舉時避免聳肩，手肘不向外過度後擺。",
+                "novice": "座椅高度調到把手與肩膀同高；腰貼椅背；推的時候肩膀不要聳起。"
+              },
+              {
+                "name": "坐姿啞鈴肩推",
+                "en": "Seated Dumbbell Shoulder Press",
+                "eq": [
+                  "dumbbell",
+                  "bench"
+                ],
+                "weight": "每手 5–7 kg，3 組 × 10–12 下",
+                "rest": "45–60 秒",
+                "tips": "椅背立起約 75–85 度，啞鈴從耳側水平順暢推過頭頂，不撞擊。",
+                "novice": "先用 3–5 kg；啞鈴在身體前方一點的位置推，手肘不要往後；不熟可先用肩推機。"
+              },
+              {
+                "name": "滑輪肩上推",
+                "en": "Cable Overhead Press",
+                "eq": [
+                  "cable"
+                ],
+                "weight": "每側 5–7.5 kg，3 組 × 10–12 下",
+                "rest": "45–60 秒",
+                "tips": "保持滑輪鋼索張力，雙手垂直向上推舉，動作全程平穩受控。",
+                "novice": "前後腳站穩、核心收緊；覺得不穩就改用肩推機。"
+              },
+              {
+                "name": "坐姿彈力帶肩推",
+                "en": "Seated Banded Overhead Press",
+                "q": "Seated resistance band shoulder press",
+                "eq": [
+                  "flat_band",
+                  "chair"
+                ],
+                "weight": "中阻力長條彈力帶，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "坐在椅上，彈力帶中段壓在臀部下，兩端從身體兩側拉至肩膀高度；核心收緊，雙手向上推至手臂接近伸直，再慢慢降回耳朵高度。",
+                "novice": "坐姿距離較短，彈力帶不會拉得太盡；推到頂時肋骨不要外翻、腰不要拱，手腕保持在手肘正上方。"
+              }
             ]
           },
           {
-            category: "04. 後側鏈伸展 (下背/臀大肌)",
-            target: "豎脊肌、臀大肌",
-            variants: [
-              { name: "羅馬椅背伸", en: "Back Extension (45° Hyperextension Bench)", q: "45 Degree Back Extension Bench", eq: ["hyperext"], weight: "自體體重雙手抱胸，3 組 × 12–15 下", rest: "30–45 秒", tips: "以髖關節折疊為主，伸展到身體成一直線即可夾臀，切勿過度反弓挺腰。", novice: "把髖墊調到髖骨下方、腳跟扣緊；只抬到身體成一直線，不要過度反弓；不確定就先做下面的臀橋。" },
-              { name: "史密斯/槓鈴早安式", en: "Good Morning (Smith Machine / Barbell)", q: "Smith Machine Good Morning", eq: ["smith"], weight: "空槓或極輕重量 10–15 kg，3 組 × 10–12 下", rest: "45–60 秒", tips: "膝微屈，重心在腳跟，髖部往後推進行髖鉸鏈，確認無腰部酸痛感。", novice: "這個動作對髖鉸鏈要求較高：先徒手練（雙手抱胸、屁股向後推、背保持平），再用空槓，槓放在上背不壓頸；有腰部不適就停，改做臀橋 (Glute Bridge)。" },
-              { name: "地墊超人式", en: "Superman Hold", eq: ["mat"], weight: "自體體重，3 組 × 12–15 下 (頂峰停2秒)", rest: "30–45 秒", tips: "俯臥於墊上，四肢與胸口同時微抬離地，感受背後鏈整體均勻收緊。", novice: "手腳只需微微離地；頸部保持中立，眼睛看地面。" },
-              { name: "單腳羅馬尼亞硬舉", en: "Single-Leg Romanian Deadlift (Bodyweight)", q: "Bodyweight Single Leg Romanian Deadlift", eq: ["chair"], weight: "自體體重（可手持水樽加重），3 組 × 每側 10 下", rest: "60 秒", tips: "單腳站，膝蓋微屈；髖部向後推，上身前傾同時後腳向後伸，身體由頭至後腳跟成一直線，感覺支撐腳大腿後側拉緊後，用臀部發力站直。", novice: "平衡不穩時一手輕扶椅背；背部保持平直，不要為了下得更低而彎腰。" }
+            "category": "04. 水平拉 (中上背)",
+            "target": "中背、菱形肌、中斜方肌",
+            "variants": [
+              {
+                "name": "坐姿划船",
+                "en": "Seated Cable Row",
+                "eq": [
+                  "seated_row"
+                ],
+                "weight": "17.5–22.5 kg，3 組 × 10–12 下",
+                "rest": "45–60 秒",
+                "tips": "軀幹保持挺拔穩定，手肘貼近身體向後帶，肩胛骨往脊椎方向輕收夾緊。",
+                "novice": "腳踩踏板時膝蓋微彎；挺胸，手肘貼身往後拉，不要用背向後仰借力。"
+              },
+              {
+                "name": "胸部支撐划船機",
+                "en": "Chest-Supported Row Machine",
+                "eq": [
+                  "chest_row"
+                ],
+                "weight": "15–20 kg，3 組 × 10–12 下",
+                "rest": "45–60 秒",
+                "tips": "胸口靠穩護墊避免下背代償，手肘向後拉並頂峰收縮。",
+                "novice": "胸口貼穩軟墊；肩膀不要聳；先用輕重量找到感覺。"
+              },
+              {
+                "name": "單臂啞鈴划船",
+                "en": "One-Arm Dumbbell Row",
+                "eq": [
+                  "dumbbell",
+                  "bench"
+                ],
+                "weight": "每手 8–10 kg，3 組 × 每側 10–12 下",
+                "rest": "45–60 秒",
+                "tips": "單手支撐於臥推椅，脊椎中立平直，手肘朝臀部方向弧線拉起。",
+                "novice": "一手一膝撐在凳上，背保持平；啞鈴向髖部拉，不要轉身。"
+              },
+              {
+                "name": "彈力帶坐姿划船",
+                "en": "Seated Resistance Band Row",
+                "q": "Seated resistance band row",
+                "eq": [
+                  "flat_band",
+                  "mat"
+                ],
+                "weight": "中阻力長條彈力帶，3 組 × 12–15 下",
+                "rest": "60–90 秒",
+                "tips": "坐在墊上雙腿伸直、膝蓋微屈，彈力帶中段繞過雙腳腳掌；挺胸坐直，先把肩胛骨向後下收，再把手肘沿身體兩側向後拉至腰旁，停 1 秒後慢慢放回。",
+                "novice": "帶太鬆就把兩端在手上多繞一圈；上身不要向後倒借力，頸和肩保持放鬆。"
+              }
             ]
           },
           {
-            category: "05. 軀幹抗側屈 (側腹/腰方肌)",
-            target: "腹內外斜肌、軀幹抗側屈",
-            variants: [
-              { name: "側棒式", en: "Side Plank", eq: ["mat"], weight: "自體體重，3 組 × 每側 30 秒", rest: "30–45 秒", tips: "手肘於肩膀正下方，肋骨與骨盆保持一直線不塌陷；初學可屈膝做。", novice: "做不到就屈膝側撐（Knee Side Plank），或把手肘撐在凳上；臀部不要下沉。" },
-              { name: "滑輪抗旋轉推", en: "Cable Pallof Press", eq: ["cable"], weight: "7.5–10 kg，3 組 × 每側 12 下", rest: "30–45 秒", tips: "雙手握把手從胸前向正前方推出，腹部全力抵抗旋轉回拉的力量。", novice: "滑輪高度和胸口同高；側身站、站距比肩寬；先用小重量，目標是不被拉得轉身。" },
-              { name: "單手農夫行走", en: "Single-Arm Farmer's Walk", eq: ["dumbbell"], weight: "每手 10–12 kg，3 組 × 每側走 30–40 秒", rest: "30–45 秒", tips: "單手提啞鈴行走，核心全力繃緊保持兩邊肩膀完全水平，不被拉歪。", novice: "重量可以從 6–8 kg 開始；站直、小步行走、肩膀保持水平。" },
-              { name: "側棒式骨盆上下", en: "Side Plank Hip Dip", q: "Side Plank Hip Dip", eq: ["mat"], weight: "前臂支撐，3 組 × 每側 10–12 下", rest: "30–45 秒", tips: "前臂撐地，手肘在肩膀正下方，身體成一直線；骨盆慢慢下降約 5–10 cm，再用側腹推回原位，全程身體不前後轉動。", novice: "雙腳疊起太不穩可前後錯開；肩膀不適就改回靜態側棒式。" }
+            "category": "05. 肩後束 (後三角肌)",
+            "target": "後三角肌、菱形肌",
+            "variants": [
+              {
+                "name": "反向蝴蝶機",
+                "en": "Reverse Pec Deck (Rear Delt Fly Machine)",
+                "q": "Reverse Pec Deck Rear Delt Fly",
+                "eq": [
+                  "pec_fly"
+                ],
+                "weight": "10–15 kg，2 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "胸口貼緊椅背，雙手握把手位於身前，手肘微彎向兩側後方拉開至與肩同高，感覺肩後側收縮，慢慢回到前方。",
+                "novice": "座椅調到把手與肩同高；用很輕的重量；不要聳肩；拉到肩膀水平即可。"
+              },
+              {
+                "name": "滑輪面拉",
+                "en": "Cable Face Pull",
+                "q": "Cable Face Pull",
+                "eq": [
+                  "cable"
+                ],
+                "weight": "5–10 kg，2 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "滑輪調到約額頭高度，用繩索雙手拉向臉部兩側，手肘高於手腕，肩胛骨後收，停 1 秒再放回。",
+                "novice": "重量要輕；感覺的是肩後側，不是用力拉背；手肘抬高。"
+              },
+              {
+                "name": "坐姿俯身啞鈴反向飛鳥",
+                "en": "Seated Bent-Over Dumbbell Rear Delt Fly",
+                "q": "Seated Dumbbell Rear Delt Fly",
+                "eq": [
+                  "dumbbell",
+                  "bench"
+                ],
+                "weight": "每手 2–4 kg，2 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "坐在凳邊，身體前傾貼近大腿，啞鈴垂在小腿旁，手肘微彎向兩側抬至與肩同高，慢慢放下。",
+                "novice": "2 kg 已經足夠；不要甩動；想像用手肘帶動，不是用手腕。"
+              },
+              {
+                "name": "彈力帶水平拉開",
+                "en": "Banded Pull-Apart",
+                "q": "Resistance Band Pull Apart",
+                "eq": [
+                  "flat_band"
+                ],
+                "weight": "輕阻力彈力帶，2 組 × 15 下",
+                "rest": "45–60 秒",
+                "tips": "手臂平舉於胸前高度，向兩側拉開彈力帶並輕夾肩胛骨，不縮頸聳肩，再慢慢放回。",
+                "novice": "選最輕的彈力帶；手臂高度與肩平；拉到胸口前方即可，不用拉到極限。"
+              }
             ]
           },
           {
-            category: "06. 有氧心肺 (Zone 2)",
-            target: "心肺耐力與下肢肌耐力",
-            variants: [
-              { name: "階梯機 / 坡度快走", en: "StairMaster (Stair Climber) / Incline Walk", q: "StairMaster Stair Climber", eq: ["stairmaster", "treadmill"], weight: "階梯機 4–6 級 或 坡度快走，20 分鐘", rest: "訓練結束", tips: "踩階梯機時不要用雙手用力死撐手把扶手，挺胸保持自然微喘步伐。", novice: "階梯機較吃力，新手可先選「坡度快走」；用階梯機就從最低級開始，手只輕扶。" },
-              { name: "風扇車 / 划船機", en: "Air Bike / Indoor Rower", q: "Air Bike Assault Bike", eq: ["air_bike", "rower"], weight: "風扇車踩踏 (轉速 50-60 rpm) 或划船阻力 4-5 級，20 分鐘", rest: "訓練結束", tips: "維持均勻阻力輸出，心率控制在輕鬆微喘可說話範疇。", novice: "風扇車踩得越大力阻力越大，容易一不小心過猛；Zone 2 要刻意慢慢踩，喘到說不出話就放慢。划船機請先看上面的動作順序。" },
-              { name: "坡度跑步機", en: "Incline Treadmill Walk", eq: ["treadmill"], weight: "坡度 10–12%、速度約 4.5 km/h，20 分鐘", rest: "訓練結束", tips: "高坡度慢走鍛鍊臀腿後側鏈，雙手隨步伐輕擺不扶扶手。", novice: "新手可由坡度 5–8% 起步，覺得小腿或下背吃力就調低；有安全夾的話夾好。" },
-              { name: "踏台有氧", en: "Step-Up Cardio (Stairs / Low Step)", q: "Step up cardio low impact stairs", eq: ["step"], weight: "樓梯第一級或矮踏台，左右腳輪流上落 · 20 分鐘", rest: "訓練結束", tips: "整隻腳掌踏上台階，用前腳發力站上，再控制落地；保持 Zone 2 強度，每 2–3 分鐘換帶頭的腳。", novice: "踏台高度 15–20 cm 已足夠；旁邊有扶手或牆較安全，不要用會滑動的物件當踏台。" }
+            "category": "06. 選做：手臂 (二頭＋三頭)",
+            "target": "肱二頭肌、肱三頭肌",
+            "variants": [
+              {
+                "name": "滑輪二頭彎舉＋三頭下壓",
+                "en": "Cable Biceps Curl + Triceps Pressdown",
+                "q": "Cable Biceps Curl Triceps Pushdown Superset",
+                "eq": [
+                  "cable"
+                ],
+                "weight": "各 5–10 kg，2 組 × 12 下 (超級組)",
+                "rest": "45–60 秒",
+                "tips": "先做二頭彎舉（手肘貼身、只動前臂），接著不休息換成三頭下壓（手肘貼身向下壓直），完成後才休息。",
+                "novice": "選做項目，時間緊就跳過；手肘固定在身體兩側；重量輕、速度慢。"
+              },
+              {
+                "name": "啞鈴彎舉＋過頭三頭伸展",
+                "en": "Dumbbell Curl + Overhead Dumbbell Triceps Extension",
+                "q": "Dumbbell Curl Overhead Triceps Extension Superset",
+                "eq": [
+                  "dumbbell"
+                ],
+                "weight": "每手 4–8 kg，2 組 × 12 下 (超級組)",
+                "rest": "45–60 秒",
+                "tips": "先做啞鈴彎舉，接著雙手持一支啞鈴過頭，屈肘放下至頭後再伸直。",
+                "novice": "過頭伸展用輕一點、手肘朝前不要向外張開；不穩可坐著做。"
+              },
+              {
+                "name": "錘式彎舉＋窄距掌上壓",
+                "en": "Dumbbell Hammer Curl + Close-Grip Push-Up",
+                "q": "Hammer Curl Close Grip Push Up",
+                "eq": [
+                  "dumbbell",
+                  "mat"
+                ],
+                "weight": "每手 4–8 kg 彎舉 12 下＋窄距掌上壓 8–12 下，2 組",
+                "rest": "45–60 秒",
+                "tips": "先做錘式彎舉（手掌相對、手肘貼身），接著做雙手靠近的掌上壓，手肘貼近身體。",
+                "novice": "窄距掌上壓可跪姿，或雙手撐在凳上做；彎舉不要甩身體。"
+              },
+              {
+                "name": "彈力帶彎舉＋三頭下壓",
+                "en": "Band Curl + Band Triceps Pushdown",
+                "q": "Resistance Band Biceps Curl Triceps Pushdown",
+                "eq": [
+                  "flat_band"
+                ],
+                "weight": "輕至中阻力彈力帶，2 組 × 12–15 下 (超級組)",
+                "rest": "45–60 秒",
+                "tips": "腳踩彈力帶中段做彎舉；接著把彈力帶固定在高處（用彈力帶專用門扣），向下壓直做三頭。",
+                "novice": "門扣要確認牢固；沒有固定點就改做彈力帶過頭三頭伸展。"
+              }
+            ]
+          },
+          {
+            "category": "07. 有氧心肺 (Zone 2 · 重訓後 20 分鐘)",
+            "target": "心肺耐力與全身協同",
+            "variants": [
+              {
+                "name": "階梯機 / 坡度快走",
+                "en": "StairMaster (Stair Climber) / Incline Walk",
+                "q": "StairMaster Stair Climber",
+                "eq": [
+                  "stairmaster",
+                  "treadmill"
+                ],
+                "weight": "階梯機 4–6 級 或 坡度快走，20 分鐘",
+                "rest": "訓練結束",
+                "tips": "踩階梯機時不要用雙手用力死撐手把扶手，挺胸保持自然微喘步伐。",
+                "novice": "階梯機較吃力，新手可先選「坡度快走」；用階梯機就從最低級開始，手只輕扶。"
+              },
+              {
+                "name": "風扇車 / 划船機",
+                "en": "Air Bike / Indoor Rower",
+                "q": "Air Bike Assault Bike",
+                "eq": [
+                  "air_bike",
+                  "rower"
+                ],
+                "weight": "風扇車踩踏 (轉速 50-60 rpm) 或划船阻力 4-5 級，20 分鐘",
+                "rest": "訓練結束",
+                "tips": "維持均勻阻力輸出，心率控制在輕鬆微喘可說話範疇。",
+                "novice": "風扇車踩得越大力阻力越大，容易一不小心過猛；Zone 2 要刻意慢慢踩，喘到說不出話就放慢。划船機請先看上面的動作順序。"
+              },
+              {
+                "name": "坡度跑步機",
+                "en": "Incline Treadmill Walk",
+                "eq": [
+                  "treadmill"
+                ],
+                "weight": "坡度 8–10%、速度 4.5–5.0 km/h · 20 分鐘",
+                "rest": "訓練結束",
+                "tips": "保持均勻呼吸與可交談的 Zone 2 強度，腳跟至腳尖自然滾動。",
+                "novice": "新手可由坡度 3–5%、速度 4.0–4.5 km/h 起步，再慢慢加；有安全夾 (Safety Clip) 的話夾在衣服上；手不要大力撐著扶手。"
+              },
+              {
+                "name": "踏台有氧",
+                "en": "Step-Up Cardio (Stairs / Low Step)",
+                "q": "Step up cardio low impact stairs",
+                "eq": [
+                  "step"
+                ],
+                "weight": "樓梯第一級或矮踏台，左右腳輪流上落 · 20 分鐘",
+                "rest": "訓練結束",
+                "tips": "整隻腳掌踏上台階，用前腳發力站上，再控制落地；保持 Zone 2 強度，每 2–3 分鐘換帶頭的腳。",
+                "novice": "踏台高度 15–20 cm 已足夠；旁邊有扶手或牆較安全，不要用會滑動的物件當踏台。"
+              }
             ]
           }
         ],
-        cooldown: [
+        "cooldown": [
           {
-            title: "鴿式伸展", en: "Pigeon Pose",
-            target: "臀大肌與臀中肌深層放鬆",
-            weight: "自體伸展 · 每側 30–45 秒",
-            rest: "左右交替",
-            tips: "前腳彎曲橫置地墊，後腳伸直下沉，髖部不適者可改為仰臥抱膝。",
-            novice: "做不到可改用仰臥「4 字伸展」(Figure-4 Stretch)，比較易。"
+            "title": "胸肌伸展",
+            "en": "Doorway Chest Stretch",
+            "target": "胸大肌放鬆",
+            "weight": "自體伸展 · 每側 30 秒",
+            "rest": "左右切換",
+            "tips": "前臂貼於牆面或門框支撐，身體以胸部為軸心輕輕轉開，勿硬扭肩關節。",
+            "novice": "拉到微微緊就可以，不要拉到痛。"
           },
           {
-            title: "側向延伸嬰兒式", en: "Child's Pose Side Reach",
-            target: "背闊肌與下背肌群",
-            weight: "自體伸展 · 每側 30 秒",
-            rest: "左右交替",
-            tips: "臀部往腳跟坐實，雙手向前伸展後斜向單側移動，感受對側背部拉長。",
-            novice: "膝蓋不舒服可在膝下墊毛巾；臀部坐不到腳跟也沒問題。"
+            "title": "橫跨胸前肩部伸展",
+            "en": "Cross-Body Shoulder Stretch",
+            "target": "三角肌後側伸展",
+            "weight": "自體伸展 · 每側 30 秒",
+            "rest": "左右切換",
+            "tips": "手臂橫越胸前，對側手輕扣手肘靠近身體，肩膀放鬆不轉體代償。",
+            "novice": "輕拉到微緊即可；肩膀不要聳起。"
           },
           {
-            title: "仰臥脊椎扭轉", en: "Supine Spinal Twist",
-            target: "腰方肌與腹外斜肌放鬆",
-            weight: "自體伸展 · 每側 30 秒",
-            rest: "左右交替",
-            tips: "平躺將單膝引導向對側地面，兩側肩膀盡量貼平地面，溫和扭轉呼吸。",
-            novice: "膝蓋不用碰到地面，下面墊個枕頭或毛巾支撐。"
+            "title": "側向延伸嬰兒式",
+            "en": "Child's Pose Side Reach",
+            "target": "背闊肌與下背肌群",
+            "weight": "自體伸展 · 每側 30 秒",
+            "rest": "左右交替",
+            "tips": "臀部往腳跟坐實，雙手向前伸展後斜向單側移動，感受對側背部拉長。",
+            "novice": "膝蓋不舒服可在膝下墊毛巾；臀部坐不到腳跟也沒問題。"
           }
         ]
       },
-      3: {
-        title: "Day 3：全身綜合與核心",
-        subtitle: "建議安排：週五 或 週六",
-        meta: ["3 項動態熱身", "6 項力量＋Zone 2", "3 項放鬆伸展"],
-        warmup: [
+      "3": {
+        "title": "Day 3：下肢 B（髖鉸鏈＋深蹲＋臀）",
+        "subtitle": "建議安排：週四",
+        "meta": [
+          "3 項動態熱身",
+          "6 項力量",
+          "20 分鐘 Zone 2 有氧",
+          "3 項放鬆伸展"
+        ],
+        "warmup": [
           {
-            title: "臀橋", en: "Glute Bridge",
-            target: "臀大肌神經啟動",
-            weight: "自體體重 · 15 次 (頂峰停1秒)",
-            rest: "連續節奏",
-            tips: "雙腳掌踩實地墊，由臀部發力推起骨盆，頂端微夾臀，不以腰部向上過度拱起。",
-            novice: "感覺腰痛就把腳靠近臀部，推高的幅度小一點。"
+            "title": "側向弓步",
+            "en": "Lateral Lunge",
+            "target": "髖關節、內收肌與臀中肌",
+            "weight": "自體體重 · 每側 8 次",
+            "rest": "左右交替",
+            "tips": "重心往單側下坐時臀部向後推，支撐腳膝蓋對準腳尖，保持軀幹挺直。",
+            "novice": "步幅小一點，下蹲淺一點；膝蓋和腳尖同方向。"
           },
           {
-            title: "死蟲預備式", en: "Dead Bug (Prep)",
-            target: "骨盆中立與深層核心啟動",
-            weight: "自體體重 · 每側 6 次",
-            rest: "對側交替",
-            tips: "腰背下緣始終平貼地墊，手腳緩慢交替下放，測試核心控制度。",
-            novice: "先只動腿或只動手，熟練後才手腳一起做。"
+            "title": "死蟲預備式",
+            "en": "Dead Bug (Prep)",
+            "target": "骨盆中立與深層核心啟動",
+            "weight": "自體體重 · 每側 6 次",
+            "rest": "對側交替",
+            "tips": "腰背下緣始終平貼地墊，手腳緩慢交替下放，測試核心控制度。",
+            "novice": "先只動腿或只動手，熟練後才手腳一起做。"
           },
           {
-            title: "肩胛伏地挺身", en: "Scapular Push-Up",
-            target: "前鋸肌與肩胛活動度",
-            weight: "自體體重 · 12 次",
-            rest: "連續動作",
-            tips: "手肘全程保持打直，只讓肩胛骨在背部進行靠近與分開，軀幹不塌腰。",
-            novice: "幅度很小；做不到可站著，雙手撐牆來做。"
+            "title": "開髖深蹲",
+            "en": "Squat to Stand",
+            "target": "髖、腿後側與踝關節活動",
+            "weight": "自體體重 · 10 次",
+            "rest": "動作流暢不間斷",
+            "tips": "屈髖摸腳趾、下蹲打開膝蓋，再站起伸展腿後側，保持動作流暢節奏。",
+            "novice": "摸不到腳趾沒問題，手摸到小腿就可以；動作慢一點。"
           }
         ],
-        main: [
+        "main": [
           {
-            category: "01. 全身下肢主導 (深蹲)",
-            target: "股四頭肌、臀大肌",
-            variants: [
-              { name: "高腳杯深蹲", en: "Goblet Squat", eq: ["dumbbell"], weight: "高腳杯啞鈴 8–10 kg，4 組 × 10–12 下", rest: "60–90 秒", tips: "雙手捧啞鈴於胸前，全腳掌踩穩，膝蓋順應腳尖方向自然下蹲。", novice: "雙手捧著啞鈴一端貼胸；腳尖微外開；蹲到大腿接近水平即可，膝蓋不要內扣。" },
-              { name: "史密斯箱式深蹲", en: "Smith Machine Box Squat", eq: ["smith", "bench"], weight: "空槓至加片 10 kg，4 組 × 10–12 下", rest: "60–90 秒", tips: "下蹲碰觸跳箱或臥推凳時稍停但不放鬆核心，再由腿臀推起站直。", novice: "把訓練凳放在槓正下方，高度大約到膝蓋；先用空槓；坐到凳上稍停再站起；離開前確認槓已轉動扣在掛鉤 (Hook) 上。" },
-              { name: "啞鈴相撲深蹲", en: "Dumbbell Sumo Squat", eq: ["dumbbell"], weight: "啞鈴 10–12 kg，4 組 × 10–12 下", rest: "60–90 秒", tips: "寬站距且腳尖朝外 30–45 度，著重大腿內收肌與臀大肌啟動發力。", novice: "啞鈴垂在兩腿之間；膝蓋跟著腳尖方向；背挺直。" },
-              { name: "彈力帶前蹲", en: "Banded Front Squat", q: "Resistance band front squat", eq: ["flat_band"], weight: "中阻力長條彈力帶，3 秒下降，4 組 × 12–15 下", rest: "60–90 秒", tips: "雙腳與肩同寬踩住彈力帶中段，兩端拉起搭在鎖骨前，雙手交叉在胸前按住；用 3 秒下降至大腿接近水平，再用腳跟發力站起。", novice: "帶不夠長就把雙腳收窄一點；確保彈力帶踩實在鞋底中間，以免彈起，膝蓋跟隨腳尖方向。" }
+            "category": "01. 髖鉸鏈 (腿後肌/臀)",
+            "target": "腿後肌、臀大肌、豎脊肌",
+            "variants": [
+              {
+                "name": "啞鈴羅馬尼亞硬舉",
+                "en": "Dumbbell Romanian Deadlift (RDL)",
+                "q": "Dumbbell Romanian Deadlift",
+                "eq": [
+                  "dumbbell"
+                ],
+                "weight": "每手 8–10 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "以髖向後折（髖鉸鏈）為主，背部保持中立挺直，感受腿後側與臀部充分拉伸。",
+                "novice": "先徒手練「屁股向後推、背保持平」；再手持最輕啞鈴，啞鈴貼著大腿下滑，只到小腿中段。"
+              },
+              {
+                "name": "史密斯/槓鈴早安式",
+                "en": "Good Morning (Smith Machine / Barbell)",
+                "q": "Smith Machine Good Morning",
+                "eq": [
+                  "smith"
+                ],
+                "weight": "空槓或極輕重量 10–15 kg，3 組 × 10–12 下",
+                "rest": "45–60 秒",
+                "tips": "膝微屈，重心在腳跟，髖部往後推進行髖鉸鏈，確認無腰部酸痛感。",
+                "novice": "這個動作對髖鉸鏈要求較高：先徒手練（雙手抱胸、屁股向後推、背保持平），再用空槓，槓放在上背不壓頸；有腰部不適就停，改做臀橋 (Glute Bridge)。"
+              },
+              {
+                "name": "羅馬椅背伸",
+                "en": "Back Extension (45° Hyperextension Bench)",
+                "q": "45 Degree Back Extension Bench",
+                "eq": [
+                  "hyperext"
+                ],
+                "weight": "自體體重雙手抱胸，3 組 × 12–15 下",
+                "rest": "30–45 秒",
+                "tips": "以髖關節折疊為主，伸展到身體成一直線即可夾臀，切勿過度反弓挺腰。",
+                "novice": "把髖墊調到髖骨下方、腳跟扣緊；只抬到身體成一直線，不要過度反弓；不確定就先做下面的臀橋。"
+              },
+              {
+                "name": "單腳羅馬尼亞硬舉",
+                "en": "Single-Leg Romanian Deadlift (Bodyweight)",
+                "q": "Bodyweight Single Leg Romanian Deadlift",
+                "eq": [
+                  "chair"
+                ],
+                "weight": "自體體重（可手持水樽加重），3 組 × 每側 10 下",
+                "rest": "60 秒",
+                "tips": "單腳站，膝蓋微屈；髖部向後推，上身前傾同時後腳向後伸，身體由頭至後腳跟成一直線，感覺支撐腳大腿後側拉緊後，用臀部發力站直。",
+                "novice": "平衡不穩時一手輕扶椅背；背部保持平直，不要為了下得更低而彎腰。"
+              }
             ]
           },
           {
-            category: "02. 上肢肩部 (三角肌)",
-            target: "三角肌",
-            variants: [
-              { name: "器械肩推", en: "Shoulder Press Machine", eq: ["shoulder_press"], weight: "10–15 kg，3 組 × 10–12 下", rest: "45–60 秒", tips: "背部貼穩椅背，核心輕收；推舉時避免聳肩，手肘不向外過度後擺。", novice: "座椅高度調到把手與肩膀同高；腰貼椅背；推的時候肩膀不要聳起。" },
-              { name: "坐姿側平舉機", en: "Lateral Raise Machine", beginner: true, eq: ["lateral_raise"], weight: "5–10 kg，3 組 × 12–15 下", rest: "45–60 秒", tips: "坐正，手肘微彎，用手肘帶動向兩側抬至肩高，慢慢放下，不聳肩。", novice: "新手版：取代滑輪肩上推（站姿較難穩定）；用最輕重量，抬到肩高即可。" },
-              { name: "坐姿啞鈴肩推", en: "Seated Dumbbell Shoulder Press", eq: ["dumbbell", "bench"], weight: "每手 5–7 kg，3 組 × 10–12 下", rest: "45–60 秒", tips: "椅背立起約 75–85 度，啞鈴從耳側水平順暢推過頭頂，不撞擊。", novice: "先用 3–5 kg；啞鈴在身體前方一點的位置推，手肘不要往後；不熟可先用肩推機。" },
-              { name: "坐姿彈力帶肩推", en: "Seated Banded Overhead Press", q: "Seated resistance band shoulder press", eq: ["flat_band", "chair"], weight: "中阻力長條彈力帶，3 組 × 10–12 下", rest: "60–90 秒", tips: "坐在椅上，彈力帶中段壓在臀部下，兩端從身體兩側拉至肩膀高度；核心收緊，雙手向上推至手臂接近伸直，再慢慢降回耳朵高度。", novice: "坐姿距離較短，彈力帶不會拉得太盡；推到頂時肋骨不要外翻、腰不要拱，手腕保持在手肘正上方。" }
+            "category": "02. 深蹲 (股四頭肌/臀)",
+            "target": "股四頭肌、臀大肌",
+            "variants": [
+              {
+                "name": "高腳杯深蹲",
+                "en": "Goblet Squat",
+                "eq": [
+                  "dumbbell"
+                ],
+                "weight": "高腳杯啞鈴 8–10 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "雙手捧啞鈴於胸前，全腳掌踩穩，膝蓋順應腳尖方向自然下蹲。",
+                "novice": "雙手捧著啞鈴一端貼胸；腳尖微外開；蹲到大腿接近水平即可，膝蓋不要內扣。"
+              },
+              {
+                "name": "史密斯箱式深蹲",
+                "en": "Smith Machine Box Squat",
+                "eq": [
+                  "smith",
+                  "bench"
+                ],
+                "weight": "空槓至加片 10 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "下蹲碰觸跳箱或臥推凳時稍停但不放鬆核心，再由腿臀推起站直。",
+                "novice": "把訓練凳放在槓正下方，高度大約到膝蓋；先用空槓；坐到凳上稍停再站起；離開前確認槓已轉動扣在掛鉤 (Hook) 上。"
+              },
+              {
+                "name": "啞鈴相撲深蹲",
+                "en": "Dumbbell Sumo Squat",
+                "eq": [
+                  "dumbbell"
+                ],
+                "weight": "啞鈴 10–12 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "寬站距且腳尖朝外 30–45 度，著重大腿內收肌與臀大肌啟動發力。",
+                "novice": "啞鈴垂在兩腿之間；膝蓋跟著腳尖方向；背挺直。"
+              },
+              {
+                "name": "彈力帶前蹲",
+                "en": "Banded Front Squat",
+                "q": "Resistance band front squat",
+                "eq": [
+                  "flat_band"
+                ],
+                "weight": "中阻力長條彈力帶，3 秒下降，3 組 × 12–15 下",
+                "rest": "60–90 秒",
+                "tips": "雙腳與肩同寬踩住彈力帶中段，兩端拉起搭在鎖骨前，雙手交叉在胸前按住；用 3 秒下降至大腿接近水平，再用腳跟發力站起。",
+                "novice": "帶不夠長就把雙腳收窄一點；確保彈力帶踩實在鞋底中間，以免彈起，膝蓋跟隨腳尖方向。"
+              }
             ]
           },
           {
-            category: "03. 上肢水平孤立 (胸大肌)",
-            target: "胸大肌 (夾胸孤立)",
-            variants: [
-              { name: "坐姿器械夾胸", en: "Pec Fly Machine (Pec Deck)", q: "Pec Deck Machine", eq: ["pec_fly"], weight: "15–20 kg，3 組 × 12–15 下", rest: "45–60 秒", tips: "手肘微彎固定角度，專注於胸部肌肉環抱夾緊，向外拉開時控制張力幅度。", novice: "座椅調到把手與胸口同高；手肘微彎，慢慢合攏，不用拉太開。" },
-              { name: "滑輪夾胸", en: "Cable Fly", eq: ["cable"], weight: "每側 5–7.5 kg，3 組 × 12–15 下", rest: "45–60 秒", tips: "以肩關節為軸心，向前環抱合攏，感受胸肌內側頂峰收縮。", novice: "前後腳站穩；如果難控制，改用上面的夾胸機更易。" },
-              { name: "上斜 / 平躺啞鈴飛鳥", en: "Dumbbell Fly (Incline / Flat)", q: "Dumbbell Fly", eq: ["dumbbell", "bench"], weight: "每手 4–6 kg，3 組 × 12–15 下", rest: "45–60 秒", tips: "重量切勿過重，以肩關節舒適、胸大肌全程能主導控制為基準。", novice: "新手容易拉傷肩膀：用很輕的啞鈴（2–4 kg 起），手肘微彎固定，只張開到胸口高度；肩前感到拉扯就停，不放心可改用夾胸機。" },
-              { name: "彈力帶繞背夾胸", en: "Banded Chest Fly (Band Behind Back)", q: "Resistance band chest fly behind back", eq: ["flat_band"], weight: "中阻力長條彈力帶，3 組 × 12–15 下", rest: "60 秒", tips: "彈力帶繞過上背（肩胛骨高度），兩手各握一端，手臂向兩側張開、手肘微屈；用胸肌把雙手向前畫弧線合攏至胸口前方，停 1 秒再慢慢張開。", novice: "太緊或太鬆就調整手上繞帶的長度；手肘角度全程固定，不要變成推的動作，肩膀保持下沉。" }
+            "category": "03. 臀部外展 (臀中肌)",
+            "target": "臀中肌、髖外展肌群",
+            "variants": [
+              {
+                "name": "坐姿臀部外展",
+                "en": "Seated Hip Abduction Machine",
+                "eq": [
+                  "hip_abductor"
+                ],
+                "weight": "30–35 kg，3 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "背部可微前傾，骨盆維持中立，由髖部帶動向兩側打開，頂端停頓 1 秒。",
+                "novice": "坐正，膝外側貼墊；重量先用輕；慢慢打開、慢慢收回。"
+              },
+              {
+                "name": "側躺抬腿",
+                "en": "Side-Lying Leg Raise",
+                "beginner": true,
+                "eq": [
+                  "mat"
+                ],
+                "weight": "自體體重，3 組 × 每側 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "側躺身體成一直線，上方腿向上抬至髖部高度再慢慢放下，骨盆不向後翻。",
+                "novice": "新手版：取代滑輪站姿髖外展；腳尖朝前，不要朝上；抬到髖高即可。"
+              },
+              {
+                "name": "彈力帶側跨步 / 蚌殼式",
+                "en": "Banded Lateral Walk / Clamshell",
+                "q": "Banded Clamshell Exercise",
+                "eq": [
+                  "band"
+                ],
+                "weight": "中阻力環狀彈力帶，3 組 × 15–20 下",
+                "rest": "45–60 秒",
+                "tips": "彈力帶套在膝關節上方，維持骨盆水平不轉動，感受臀外側酸脹感。",
+                "novice": "先做蚌殼式 (Clamshell，側躺打開膝蓋) 較易；側走時微微下蹲，步幅小。"
+              },
+              {
+                "name": "彈力帶站姿髖外展",
+                "en": "Standing Banded Hip Abduction",
+                "q": "Standing resistance band hip abduction",
+                "eq": [
+                  "flat_band",
+                  "chair"
+                ],
+                "weight": "中阻力長條彈力帶（兩端打結成環），3 組 × 每側 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "把帶兩端打結成環，一端踩在支撐腳下，另一端套住活動腳腳踝；身體保持直立，活動腳向外側抬起約 30–45°，頂部停 1 秒再慢慢放下。",
+                "novice": "一手輕扶椅背保持平衡；上身不要向對側傾斜，腳尖向前不要外轉，發力感應在臀部外側。"
+              }
             ]
           },
           {
-            category: "04. 下腹與髖屈肌 (抬腿)",
-            target: "腹直肌下段、髖屈肌群",
-            variants: [
-              { name: "隊長椅抬腿", en: "Captain's Chair Leg Raise", eq: ["captain"], weight: "自體體重雙膝微彎，3 組 × 12–15 下", rest: "30–45 秒", tips: "慢速抬起至大腿近水平，由下腹捲收骨盆，避免下肢借力甩盪。", novice: "背貼緊靠墊、前臂撐穩；先只抬膝蓋 (Knee Raise)，熟練後才把腿伸直。" },
-              { name: "仰臥收膝", en: "Lying Knee Tuck", beginner: true, eq: ["mat"], weight: "自體體重，3 組 × 12–15 下", rest: "30–45 秒", tips: "仰臥，雙腿離地，將膝蓋收向胸口再慢慢放開，下背保持貼地。", novice: "新手版：取代抗力球傳球捲腹；腰不要拱離地面；慢慢做。" },
-              { name: "仰臥抬腿", en: "Lying Leg Raise", eq: ["mat"], weight: "自體體重，3 組 × 12–15 下", rest: "30–45 秒", tips: "雙腿下放時下背緊貼墊面；若下背離地，可膝蓋微彎或縮小下放幅度。", novice: "可以屈膝做；腿放到離地約 20–30 cm 就停，不用放到底。" },
-              { name: "坐姿收膝", en: "Seated Knee Tuck", q: "Seated Knee Tuck", eq: ["mat"], weight: "自體體重，3 組 × 12–15 下", rest: "30–45 秒", tips: "坐在地上，雙手放在身後撐地，上身微微後傾；雙腳離地，吐氣把膝蓋收向胸口，再慢慢伸直雙腿至接近地面。", novice: "腰部感到壓力就縮小伸腿幅度；上身保持穩定，不要前後搖晃借力。" }
+            "category": "04. 大腿內側 (內收肌)",
+            "target": "內收肌群",
+            "variants": [
+              {
+                "name": "坐姿髖內收機",
+                "en": "Hip Adductor Machine",
+                "q": "Hip Adductor Machine",
+                "eq": [
+                  "hip_adductor"
+                ],
+                "weight": "20–30 kg，2 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "坐正，膝內側貼墊，向中間合攏，頂端停 1 秒，再慢慢打開。",
+                "novice": "常與外展機是同一台，要把墊的位置換到「內收」；起始角度調到舒適、不要拉太開。"
+              },
+              {
+                "name": "滑輪髖內收",
+                "en": "Cable Hip Adduction",
+                "eq": [
+                  "cable"
+                ],
+                "weight": "腳踝扣帶 5–7.5 kg，2 組 × 每側 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "滑輪放最低位，腳踝扣帶套在靠近滑輪的腳上，單手扶架，將腳向身體內側劃過支撐腿前方，再慢慢放回。",
+                "novice": "扶穩器材；擺動幅度小；骨盆不要轉。"
+              },
+              {
+                "name": "側弓步",
+                "en": "Lateral Lunge (Side Lunge)",
+                "q": "Lateral Lunge",
+                "eq": [
+                  "mat"
+                ],
+                "weight": "自體體重或每手 4–6 kg，2 組 × 每側 8–10 下",
+                "rest": "45–60 秒",
+                "tips": "向一側跨大步，臀部向後坐、支撐腿屈膝、另一腳伸直，腳尖朝前，再推回起始位置。",
+                "novice": "步幅小一點、蹲淺一點；膝蓋和腳尖同方向；不穩就扶著架。"
+              },
+              {
+                "name": "彈力帶站姿髖內收",
+                "en": "Standing Banded Hip Adduction",
+                "q": "Standing Banded Hip Adduction",
+                "eq": [
+                  "flat_band",
+                  "chair"
+                ],
+                "weight": "輕阻力彈力帶，2 組 × 每側 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "彈力帶固定在椅腳或低位，環套在靠近固定點的腳踝，扶椅背站穩，將腳向內側劃過支撐腿前方再放回。",
+                "novice": "彈力帶要固定在穩固的重物上；動作慢；扶穩椅背。"
+              }
             ]
           },
           {
-            category: "05. 核心抗旋轉 (深層)",
-            target: "腹橫肌與對側軀幹協調",
-            variants: [
-              { name: "死蟲式", en: "Dead Bug", eq: ["mat"], weight: "自體體重，3 組 × 每側 10 次", rest: "30–45 秒", tips: "肋骨與骨盆保持收納穩定，對側手腳緩慢向外延伸，不憋氣不晃動。", novice: "先只動一手一腳；下背貼地；伸出時吐氣。" },
-              { name: "仰臥滑跟", en: "Heel Slide (Dead Bug Regression)", q: "Heel Slide Exercise Core", beginner: true, eq: ["mat"], weight: "自體體重，3 組 × 每側 10 次", rest: "30–45 秒", tips: "仰臥屈膝，一隻腳跟貼地慢慢向前滑直再收回，下背保持貼地。", novice: "新手版：取代滑輪死蟲式；全程下背貼地、骨盆不動。" },
-              { name: "鳥狗式", en: "Bird-Dog", eq: ["mat"], weight: "自體體重，3 組 × 每側 10–12 次 (頂峰停2秒)", rest: "30–45 秒", tips: "四足跪姿，對側手腳直線延伸，骨盆保持平行不側傾偏轉。", novice: "先只抬腿或只抬手；骨盆不要歪。" },
-              { name: "平板交替觸肩", en: "Plank Shoulder Tap", q: "Plank Shoulder Tap", eq: ["mat"], weight: "高位平板，3 組 × 每側 10 下", rest: "30–45 秒", tips: "雙手在肩下撐成高位平板，雙腳稍為分開；一手離地輕觸對側肩膀再放回，盡量令骨盆不左右擺動。", novice: "骨盆擺動太大就把雙腳分得更開或放慢；不穩時可改為跪姿版本。" }
+            "category": "05. 小腿 (腓腸肌/比目魚肌)",
+            "target": "小腿肌群",
+            "variants": [
+              {
+                "name": "史密斯站姿提踵",
+                "en": "Standing Calf Raise (Smith Machine)",
+                "q": "Smith Machine Standing Calf Raise",
+                "eq": [
+                  "smith"
+                ],
+                "weight": "空槓至 20 kg，3 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "站在槓片或踏板邊緣，槓放在上背（不壓頸），前腳掌著地；腳跟下沉到底，再踮到最高處停 1 秒。",
+                "novice": "先用空槓；槓放在上背肌肉上；確認槓已轉動扣在掛鉤 (Hook) 才離開；腳邊要踩穩不滑。"
+              },
+              {
+                "name": "坐姿提踵機",
+                "en": "Seated Calf Raise Machine",
+                "eq": [
+                  "calf_raise"
+                ],
+                "weight": "20–30 kg，3 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "膝蓋壓在膝墊下固定，前腳掌踩踏板；腳跟向下伸展到底，再用小腿推到最高處停 1 秒，慢慢放下。",
+                "novice": "先用輕重量把全幅度做滿（底部拉伸、頂部停頓）；速度慢比重量重更重要；膝墊調到壓在大腿下端。"
+              },
+              {
+                "name": "腿推機提踵",
+                "en": "Leg Press Calf Raise",
+                "q": "Leg Press Calf Raise",
+                "eq": [
+                  "leg_press"
+                ],
+                "weight": "腿推機 40–50 kg，3 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "坐進腿推機，只用前腳掌踩在踏板下緣，膝蓋伸直但不鎖死；用腳踝把踏板推出，再慢慢放回。",
+                "novice": "腳跟懸空在踏板外；膝蓋保持微彎；用腳踝發力、不要用大腿推；做完先扣好安全卡榫 (Safety Stop) 才起身。"
+              },
+              {
+                "name": "單腳提踵（階梯邊）",
+                "en": "Single-Leg Calf Raise (Step Edge)",
+                "q": "Single Leg Calf Raise Step",
+                "eq": [
+                  "step"
+                ],
+                "weight": "自體體重，3 組 × 每側 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "單腳站在穩固階梯邊緣，另一腳離地，手扶牆保持平衡；腳跟下沉到底，再踮到最高處停 1 秒。",
+                "novice": "雙手扶牆；做不到單腳就雙腳一起做；階梯要穩固、不滑。"
+              }
             ]
           },
           {
-            category: "06. 有氧心肺 (Zone 2)",
-            target: "心肺耐力與全身能量消耗",
-            variants: [
-              { name: "坡度跑步機", en: "Incline Treadmill Walk", eq: ["treadmill"], weight: "坡度 9–11%、速度 4.5–5.0 km/h · 20 分鐘", rest: "訓練結束", tips: "維持可正常交談微喘節奏，保持規律抬腿踏地，不手扶控制盤。", novice: "新手可由坡度 3–5% 起步，再慢慢加；有安全夾 (Safety Clip) 的話夾在衣服上。" },
-              { name: "直立 / 坐姿健身車", en: "Upright / Recumbent Exercise Bike", q: "Exercise Bike Upright", eq: ["bike"], weight: "阻力 5–7 級、踏頻 70–80 rpm · 20 分鐘", rest: "訓練結束", tips: "踏頻均勻平順，心率保持在綠色 Zone 2 有氧燃脂區間。", novice: "先調座椅，腳踩到最低點時膝蓋仍微彎；坐姿式 (Recumbent) 有靠背更省力。" },
-              { name: "滑步機 / 階梯機", en: "Elliptical Trainer / StairMaster", q: "Elliptical Trainer", eq: ["elliptical", "stairmaster"], weight: "滑步機阻力 5–7 級 (55–65 rpm) 或 階梯機 4–5 級 · 20 分鐘", rest: "訓練結束", tips: "平緩流暢踏步，調控阻力至適中，心率維持在微喘可說話範圍。", novice: "新手建議選滑步機較易；階梯機初試選最低級，手只輕扶。" },
-              { name: "影子拳擊", en: "Low-Impact Shadow Boxing", q: "Low impact shadow boxing cardio", eq: ["home_space"], weight: "直拳、勾拳配合左右移步，每 3 分鐘換組合 · 20 分鐘", rest: "訓練結束", tips: "膝蓋微屈、核心收緊，出拳時轉動髖部；不需跳躍，保持可以交談的 Zone 2 強度。", novice: "出拳時不要完全打直鎖死手肘；先慢速練好動作再加快節奏。" }
+            "category": "06. 核心 (抗旋轉)",
+            "target": "腹橫肌與對側軀幹協調",
+            "variants": [
+              {
+                "name": "死蟲式",
+                "en": "Dead Bug",
+                "eq": [
+                  "mat"
+                ],
+                "weight": "自體體重，2 組 × 每側 10 次",
+                "rest": "30–45 秒",
+                "tips": "肋骨與骨盆保持收納穩定，對側手腳緩慢向外延伸，不憋氣不晃動。",
+                "novice": "先只動一手一腳；下背貼地；伸出時吐氣。"
+              },
+              {
+                "name": "仰臥滑跟",
+                "en": "Heel Slide (Dead Bug Regression)",
+                "q": "Heel Slide Exercise Core",
+                "beginner": true,
+                "eq": [
+                  "mat"
+                ],
+                "weight": "自體體重，2 組 × 每側 10 次",
+                "rest": "30–45 秒",
+                "tips": "仰臥屈膝，一隻腳跟貼地慢慢向前滑直再收回，下背保持貼地。",
+                "novice": "新手版：取代滑輪死蟲式；全程下背貼地、骨盆不動。"
+              },
+              {
+                "name": "鳥狗式",
+                "en": "Bird-Dog",
+                "eq": [
+                  "mat"
+                ],
+                "weight": "自體體重，2 組 × 每側 10–12 次 (頂峰停2秒)",
+                "rest": "30–45 秒",
+                "tips": "四足跪姿，對側手腳直線延伸，骨盆保持平行不側傾偏轉。",
+                "novice": "先只抬腿或只抬手；骨盆不要歪。"
+              },
+              {
+                "name": "平板交替觸肩",
+                "en": "Plank Shoulder Tap",
+                "q": "Plank Shoulder Tap",
+                "eq": [
+                  "mat"
+                ],
+                "weight": "高位平板，2 組 × 每側 10 下",
+                "rest": "30–45 秒",
+                "tips": "雙手在肩下撐成高位平板，雙腳稍為分開；一手離地輕觸對側肩膀再放回，盡量令骨盆不左右擺動。",
+                "novice": "骨盆擺動太大就把雙腳分得更開或放慢；不穩時可改為跪姿版本。"
+              }
+            ]
+          },
+          {
+            "category": "07. 有氧心肺 (Zone 2 · 重訓後 20 分鐘)",
+            "target": "心肺耐力與全身能量消耗",
+            "variants": [
+              {
+                "name": "坡度跑步機",
+                "en": "Incline Treadmill Walk",
+                "eq": [
+                  "treadmill"
+                ],
+                "weight": "坡度 8–10%、速度 4.5–5.0 km/h · 20 分鐘",
+                "rest": "訓練結束",
+                "tips": "保持均勻呼吸與可交談的 Zone 2 強度，腳跟至腳尖自然滾動。",
+                "novice": "新手可由坡度 3–5%、速度 4.0–4.5 km/h 起步，再慢慢加；有安全夾 (Safety Clip) 的話夾在衣服上；手不要大力撐著扶手。"
+              },
+              {
+                "name": "直立 / 坐姿健身車",
+                "en": "Upright / Recumbent Exercise Bike",
+                "q": "Exercise Bike Upright",
+                "eq": [
+                  "bike"
+                ],
+                "weight": "阻力 5–7 級、踏頻 70–80 rpm · 20 分鐘",
+                "rest": "訓練結束",
+                "tips": "踏頻均勻平順，心率保持在綠色 Zone 2 有氧燃脂區間。",
+                "novice": "先調座椅，腳踩到最低點時膝蓋仍微彎；坐姿式 (Recumbent) 有靠背更省力。"
+              },
+              {
+                "name": "滑步機 / 階梯機",
+                "en": "Elliptical Trainer / StairMaster",
+                "q": "Elliptical Trainer",
+                "eq": [
+                  "elliptical",
+                  "stairmaster"
+                ],
+                "weight": "滑步機阻力 5–7 級 (55–65 rpm) 或 階梯機 4–5 級 · 20 分鐘",
+                "rest": "訓練結束",
+                "tips": "平緩流暢踏步，調控阻力至適中，心率維持在微喘可說話範圍。",
+                "novice": "新手建議選滑步機較易；階梯機初試選最低級，手只輕扶。"
+              },
+              {
+                "name": "影子拳擊",
+                "en": "Low-Impact Shadow Boxing",
+                "q": "Low impact shadow boxing cardio",
+                "eq": [
+                  "home_space"
+                ],
+                "weight": "直拳、勾拳配合左右移步，每 3 分鐘換組合 · 20 分鐘",
+                "rest": "訓練結束",
+                "tips": "膝蓋微屈、核心收緊，出拳時轉動髖部；不需跳躍，保持可以交談的 Zone 2 強度。",
+                "novice": "出拳時不要完全打直鎖死手肘；先慢速練好動作再加快節奏。"
+              }
             ]
           }
         ],
-        cooldown: [
+        "cooldown": [
           {
-            title: "下犬式", en: "Downward-Facing Dog",
-            target: "小腿、腿後側及肩背後鏈",
-            weight: "自體伸展 · 30–45 秒",
-            rest: "呼吸放鬆",
-            tips: "膝蓋可微彎，以背部脊椎延伸拉長為優先，再輕輕把腳跟沉向地面。",
-            novice: "手腳距離縮短一點也可以；膝蓋可彎；腳跟不用踩到地。"
+            "title": "鴿式伸展",
+            "en": "Pigeon Pose",
+            "target": "臀大肌與臀中肌深層放鬆",
+            "weight": "自體伸展 · 每側 30–45 秒",
+            "rest": "左右交替",
+            "tips": "前腳彎曲橫置地墊，後腳伸直下沉，髖部不適者可改為仰臥抱膝。",
+            "novice": "做不到可改用仰臥「4 字伸展」(Figure-4 Stretch)，比較易。"
           },
           {
-            title: "橫跨胸前肩部伸展", en: "Cross-Body Shoulder Stretch",
-            target: "三角肌後側伸展",
-            weight: "自體伸展 · 每側 30 秒",
-            rest: "左右切換",
-            tips: "手臂橫越胸前，對側手輕扣手肘靠近身體，肩膀放鬆不轉體代償。",
-            novice: "輕拉到微緊即可；肩膀不要聳起。"
+            "title": "下犬式",
+            "en": "Downward-Facing Dog",
+            "target": "小腿、腿後側及肩背後鏈",
+            "weight": "自體伸展 · 30–45 秒",
+            "rest": "呼吸放鬆",
+            "tips": "膝蓋可微彎，以背部脊椎延伸拉長為優先，再輕輕把腳跟沉向地面。",
+            "novice": "手腳距離縮短一點也可以；膝蓋可彎；腳跟不用踩到地。"
           },
           {
-            title: "低弓步髖屈肌伸展", en: "Low Lunge Hip Flexor Stretch",
-            target: "髖屈肌群與髂腰肌",
-            weight: "自體伸展 · 每側 30 秒",
-            rest: "左右切換",
-            tips: "後膝可墊瑜珈墊，骨盆微後傾後重心輕微向前推，感受大腿根部伸展。",
-            novice: "後膝墊毛巾或瑜伽墊；站不穩可雙手撐在前腳旁。"
+            "title": "仰臥脊椎扭轉",
+            "en": "Supine Spinal Twist",
+            "target": "腰方肌與腹外斜肌放鬆",
+            "weight": "自體伸展 · 每側 30 秒",
+            "rest": "左右交替",
+            "tips": "平躺將單膝引導向對側地面，兩側肩膀盡量貼平地面，溫和扭轉呼吸。",
+            "novice": "膝蓋不用碰到地面，下面墊個枕頭或毛巾支撐。"
+          }
+        ]
+      },
+      "4": {
+        "title": "Day 4：上肢 B（拉＋推＋肩）",
+        "subtitle": "建議安排：週五",
+        "meta": [
+          "3 項動態熱身",
+          "6 項力量（＋1 項選做）",
+          "20 分鐘 Zone 2 有氧",
+          "3 項放鬆伸展"
+        ],
+        "warmup": [
+          {
+            "title": "肩胛伏地挺身",
+            "en": "Scapular Push-Up",
+            "target": "前鋸肌與肩胛活動度",
+            "weight": "自體體重 · 12 次",
+            "rest": "連續動作",
+            "tips": "手肘全程保持打直，只讓肩胛骨在背部進行靠近與分開，軀幹不塌腰。",
+            "novice": "幅度很小；做不到可站著，雙手撐牆來做。"
+          },
+          {
+            "title": "彈力帶水平拉開",
+            "en": "Band Pull-Apart",
+            "target": "後三角肌與菱形肌啟動",
+            "weight": "輕量彈力帶 · 15 次",
+            "rest": "連續執行",
+            "tips": "手臂平舉於胸前高度，向兩側拉開時輕夾背後肩胛骨，不縮頸聳肩。",
+            "novice": "選最輕的彈力帶；找不到的話，先用空手做「肩胛骨向後夾」代替。"
+          },
+          {
+            "title": "世界最好伸展",
+            "en": "World's Greatest Stretch",
+            "target": "髖屈肌、臀部與胸椎",
+            "weight": "自體體重 · 每側 6 次",
+            "rest": "左右交替",
+            "tips": "弓箭步下沉後，同側手臂向上伸展並轉體，順應關節活動度，不要勉強硬扭腰。",
+            "novice": "動作步驟較多，先放慢；失去平衡時用手按地面，轉體幅度不用大。"
+          }
+        ],
+        "main": [
+          {
+            "category": "01. 水平拉 (中上背)",
+            "target": "中背、菱形肌、中斜方肌",
+            "variants": [
+              {
+                "name": "胸部支撐划船機",
+                "en": "Chest-Supported Row Machine",
+                "eq": [
+                  "chest_row"
+                ],
+                "weight": "15–20 kg，3 組 × 10–12 下",
+                "rest": "45–60 秒",
+                "tips": "胸口靠穩護墊避免下背代償，手肘向後拉並頂峰收縮。",
+                "novice": "胸口貼穩軟墊；肩膀不要聳；先用輕重量找到感覺。"
+              },
+              {
+                "name": "坐姿划船",
+                "en": "Seated Cable Row",
+                "eq": [
+                  "seated_row"
+                ],
+                "weight": "17.5–22.5 kg，3 組 × 10–12 下",
+                "rest": "45–60 秒",
+                "tips": "軀幹保持挺拔穩定，手肘貼近身體向後帶，肩胛骨往脊椎方向輕收夾緊。",
+                "novice": "腳踩踏板時膝蓋微彎；挺胸，手肘貼身往後拉，不要用背向後仰借力。"
+              },
+              {
+                "name": "單臂啞鈴划船",
+                "en": "One-Arm Dumbbell Row",
+                "eq": [
+                  "dumbbell",
+                  "bench"
+                ],
+                "weight": "每手 8–10 kg，3 組 × 每側 10–12 下",
+                "rest": "45–60 秒",
+                "tips": "單手支撐於臥推椅，脊椎中立平直，手肘朝臀部方向弧線拉起。",
+                "novice": "一手一膝撐在凳上，背保持平；啞鈴向髖部拉，不要轉身。"
+              },
+              {
+                "name": "彈力帶坐姿划船",
+                "en": "Seated Resistance Band Row",
+                "q": "Seated resistance band row",
+                "eq": [
+                  "flat_band",
+                  "mat"
+                ],
+                "weight": "中阻力長條彈力帶，3 組 × 12–15 下",
+                "rest": "60–90 秒",
+                "tips": "坐在墊上雙腿伸直、膝蓋微屈，彈力帶中段繞過雙腳腳掌；挺胸坐直，先把肩胛骨向後下收，再把手肘沿身體兩側向後拉至腰旁，停 1 秒後慢慢放回。",
+                "novice": "帶太鬆就把兩端在手上多繞一圈；上身不要向後倒借力，頸和肩保持放鬆。"
+              }
+            ]
+          },
+          {
+            "category": "02. 水平推 (胸/三頭)",
+            "target": "胸大肌、三頭肌",
+            "variants": [
+              {
+                "name": "平躺啞鈴臥推",
+                "en": "Dumbbell Bench Press",
+                "eq": [
+                  "dumbbell",
+                  "bench"
+                ],
+                "weight": "每手 7–9 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "啞鈴下降至胸口兩側，手肘與身體夾角約 45–60 度，穩推起。",
+                "novice": "先坐在凳上把啞鈴放大腿上，躺下時用膝蓋頂一下送上胸口；新手建議從 5 kg 起，不熟可先用胸推機。"
+              },
+              {
+                "name": "坐姿器械胸推",
+                "en": "Chest Press Machine",
+                "eq": [
+                  "chest_press"
+                ],
+                "weight": "15–20 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "核心輕收、肩胛骨後收下沉穩定；手肘不要過度外展外擴，推起時不鎖死手肘。",
+                "novice": "先調座椅，使把手與胸口同高；肩膀貼椅背；不用急於加重量。"
+              },
+              {
+                "name": "滑輪胸推",
+                "en": "Cable Chest Press",
+                "eq": [
+                  "cable"
+                ],
+                "weight": "每側滑輪 7.5–10 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "前後腳站姿保持抗扭轉穩定，將滑輪沿著胸前弧線往前推。",
+                "novice": "較難穩定，腳站穩再推；難控制就先用上面的胸推機。"
+              },
+              {
+                "name": "慢速掌上壓",
+                "en": "Tempo Push-Up",
+                "q": "Tempo Push-Up",
+                "eq": [
+                  "mat"
+                ],
+                "weight": "自體體重，3 秒下降，3 組 × 8–12 下",
+                "rest": "60–90 秒",
+                "tips": "雙手略寬於肩，身體由頭至腳跟成一直線；用 3 秒下降至胸口接近地面，手肘與身體約 45°，吐氣推起。",
+                "novice": "未能完成指定下數可改為雙手撐梳化或枱邊的上斜版本；腰部下沉或聳肩代表要減少下數。"
+              }
+            ]
+          },
+          {
+            "category": "03. 垂直拉 (背闊肌)",
+            "target": "背闊肌、大圓肌",
+            "variants": [
+              {
+                "name": "中性握高位下拉",
+                "en": "Neutral-Grip Lat Pulldown",
+                "q": "Neutral Grip Lat Pulldown",
+                "eq": [
+                  "lat_pulldown"
+                ],
+                "weight": "20–25 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "換上手掌相對的窄握把 (V-bar)，向下拉到胸口，手肘貼近身體兩側，先沉肩再拉。",
+                "novice": "握把通常在機器旁的掛勾上；大腿墊壓緊大腿；手肘朝地板方向拉。"
+              },
+              {
+                "name": "滑輪下拉",
+                "en": "Lat Pulldown Machine",
+                "eq": [
+                  "lat_pulldown"
+                ],
+                "weight": "20–25 kg，3 組 × 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "先沉肩下壓肩胛骨，再順勢將手肘向下帶至上胸；嚴禁後仰甩腰或下拉至頸後。",
+                "novice": "先把大腿墊調到壓緊大腿；握距比肩稍寬；拉向上胸，不要拉到頸後；重量用輕一點。"
+              },
+              {
+                "name": "單臂滑輪下拉",
+                "en": "Single-Arm Cable Pulldown",
+                "eq": [
+                  "cable"
+                ],
+                "weight": "每側 10–12.5 kg，3 組 × 每側 10–12 下",
+                "rest": "60–90 秒",
+                "tips": "專注單側背闊肌行程拉滿與下壓擠壓感，軀幹保持不偏轉。",
+                "novice": "要換上單把手 (Single Handle)；另一手扶著架穩定；不熟可先用上面的高位下拉機。"
+              },
+              {
+                "name": "彈力帶過頭下拉",
+                "en": "Banded Overhead Pulldown (Pull-Apart)",
+                "q": "Resistance band overhead lat pulldown pull apart",
+                "eq": [
+                  "flat_band"
+                ],
+                "weight": "中阻力長條彈力帶，3 組 × 12–15 下",
+                "rest": "60 秒",
+                "tips": "跪姿或站姿，雙手握住彈力帶舉過頭，手距略寬於肩；把帶向兩側拉開，同時手肘向下拉至頭部兩側略低位置，感覺背闊肌收緊，再慢慢回到頂部。",
+                "novice": "太輕就把帶在掌心多繞一圈縮短手距；肩膀不要聳起，下拉時想像把手肘放入後褲袋，腰部不要拱起。"
+              }
+            ]
+          },
+          {
+            "category": "04. 肩中束 (側平舉)",
+            "target": "三角肌中束",
+            "variants": [
+              {
+                "name": "坐姿側平舉機",
+                "en": "Lateral Raise Machine",
+                "beginner": true,
+                "eq": [
+                  "lateral_raise"
+                ],
+                "weight": "5–10 kg，3 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "坐正，手肘微彎，用手肘帶動向兩側抬至肩高，慢慢放下，不聳肩。",
+                "novice": "新手版：取代滑輪肩上推（站姿較難穩定）；用最輕重量，抬到肩高即可。"
+              },
+              {
+                "name": "啞鈴側平舉",
+                "en": "Dumbbell Lateral Raise",
+                "eq": [
+                  "dumbbell"
+                ],
+                "weight": "每手 2–4 kg，3 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "站姿或坐姿，手肘微彎，向兩側抬至肩高再慢慢放下，小指略高於拇指。",
+                "novice": "從 2 kg 開始；不要聳肩、不要甩動；抬到肩高即可。"
+              },
+              {
+                "name": "滑輪單側側平舉",
+                "en": "Cable Lateral Raise",
+                "eq": [
+                  "cable"
+                ],
+                "weight": "單手 2.5–5 kg，3 組 × 每側 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "滑輪放最低位，用遠離滑輪的手拉，手肘微彎向側抬到肩高，慢慢放回。",
+                "novice": "單手扶架穩定；重量很輕；側身站。"
+              },
+              {
+                "name": "彈力帶側平舉",
+                "en": "Banded Lateral Raise",
+                "q": "Resistance Band Lateral Raise",
+                "eq": [
+                  "flat_band"
+                ],
+                "weight": "輕阻力彈力帶，3 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "雙腳踩住彈力帶中段，手握兩端，手肘微彎向兩側抬至肩高，慢慢放回。",
+                "novice": "彈力帶不要選太重；肩膀放鬆；抬到肩高即可。"
+              }
+            ]
+          },
+          {
+            "category": "05. 肩後束 (後三角肌)",
+            "target": "後三角肌、菱形肌",
+            "variants": [
+              {
+                "name": "反向蝴蝶機",
+                "en": "Reverse Pec Deck (Rear Delt Fly Machine)",
+                "q": "Reverse Pec Deck Rear Delt Fly",
+                "eq": [
+                  "pec_fly"
+                ],
+                "weight": "10–15 kg，2 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "胸口貼緊椅背，雙手握把手位於身前，手肘微彎向兩側後方拉開至與肩同高，感覺肩後側收縮，慢慢回到前方。",
+                "novice": "座椅調到把手與肩同高；用很輕的重量；不要聳肩；拉到肩膀水平即可。"
+              },
+              {
+                "name": "滑輪面拉",
+                "en": "Cable Face Pull",
+                "q": "Cable Face Pull",
+                "eq": [
+                  "cable"
+                ],
+                "weight": "5–10 kg，2 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "滑輪調到約額頭高度，用繩索雙手拉向臉部兩側，手肘高於手腕，肩胛骨後收，停 1 秒再放回。",
+                "novice": "重量要輕；感覺的是肩後側，不是用力拉背；手肘抬高。"
+              },
+              {
+                "name": "坐姿俯身啞鈴反向飛鳥",
+                "en": "Seated Bent-Over Dumbbell Rear Delt Fly",
+                "q": "Seated Dumbbell Rear Delt Fly",
+                "eq": [
+                  "dumbbell",
+                  "bench"
+                ],
+                "weight": "每手 2–4 kg，2 組 × 12–15 下",
+                "rest": "45–60 秒",
+                "tips": "坐在凳邊，身體前傾貼近大腿，啞鈴垂在小腿旁，手肘微彎向兩側抬至與肩同高，慢慢放下。",
+                "novice": "2 kg 已經足夠；不要甩動；想像用手肘帶動，不是用手腕。"
+              },
+              {
+                "name": "彈力帶水平拉開",
+                "en": "Banded Pull-Apart",
+                "q": "Resistance Band Pull Apart",
+                "eq": [
+                  "flat_band"
+                ],
+                "weight": "輕阻力彈力帶，2 組 × 15 下",
+                "rest": "45–60 秒",
+                "tips": "手臂平舉於胸前高度，向兩側拉開彈力帶並輕夾肩胛骨，不縮頸聳肩，再慢慢放回。",
+                "novice": "選最輕的彈力帶；手臂高度與肩平；拉到胸口前方即可，不用拉到極限。"
+              }
+            ]
+          },
+          {
+            "category": "06. 核心抗旋轉 (側腹/腰方肌)",
+            "target": "腹內外斜肌、軀幹抗旋轉與抗側屈",
+            "variants": [
+              {
+                "name": "滑輪抗旋轉推",
+                "en": "Cable Pallof Press",
+                "eq": [
+                  "cable"
+                ],
+                "weight": "7.5–10 kg，2 組 × 每側 12 下",
+                "rest": "30–45 秒",
+                "tips": "雙手握把手從胸前向正前方推出，腹部全力抵抗旋轉回拉的力量。",
+                "novice": "滑輪高度和胸口同高；側身站、站距比肩寬；先用小重量，目標是不被拉得轉身。"
+              },
+              {
+                "name": "側棒式",
+                "en": "Side Plank",
+                "eq": [
+                  "mat"
+                ],
+                "weight": "自體體重，2 組 × 每側 30 秒",
+                "rest": "30–45 秒",
+                "tips": "手肘於肩膀正下方，肋骨與骨盆保持一直線不塌陷；初學可屈膝做。",
+                "novice": "做不到就屈膝側撐（Knee Side Plank），或把手肘撐在凳上；臀部不要下沉。"
+              },
+              {
+                "name": "單手農夫行走",
+                "en": "Single-Arm Farmer's Walk",
+                "eq": [
+                  "dumbbell"
+                ],
+                "weight": "每手 10–12 kg，2 組 × 每側走 30–40 秒",
+                "rest": "30–45 秒",
+                "tips": "單手提啞鈴行走，核心全力繃緊保持兩邊肩膀完全水平，不被拉歪。",
+                "novice": "重量可以從 6–8 kg 開始；站直、小步行走、肩膀保持水平。"
+              },
+              {
+                "name": "側棒式骨盆上下",
+                "en": "Side Plank Hip Dip",
+                "q": "Side Plank Hip Dip",
+                "eq": [
+                  "mat"
+                ],
+                "weight": "前臂支撐，2 組 × 每側 10–12 下",
+                "rest": "30–45 秒",
+                "tips": "前臂撐地，手肘在肩膀正下方，身體成一直線；骨盆慢慢下降約 5–10 cm，再用側腹推回原位，全程身體不前後轉動。",
+                "novice": "雙腳疊起太不穩可前後錯開；肩膀不適就改回靜態側棒式。"
+              }
+            ]
+          },
+          {
+            "category": "07. 選做：手臂 (二頭＋三頭)",
+            "target": "肱二頭肌、肱三頭肌",
+            "variants": [
+              {
+                "name": "滑輪二頭彎舉＋三頭下壓",
+                "en": "Cable Biceps Curl + Triceps Pressdown",
+                "q": "Cable Biceps Curl Triceps Pushdown Superset",
+                "eq": [
+                  "cable"
+                ],
+                "weight": "各 5–10 kg，2 組 × 12 下 (超級組)",
+                "rest": "45–60 秒",
+                "tips": "先做二頭彎舉（手肘貼身、只動前臂），接著不休息換成三頭下壓（手肘貼身向下壓直），完成後才休息。",
+                "novice": "選做項目，時間緊就跳過；手肘固定在身體兩側；重量輕、速度慢。"
+              },
+              {
+                "name": "啞鈴彎舉＋過頭三頭伸展",
+                "en": "Dumbbell Curl + Overhead Dumbbell Triceps Extension",
+                "q": "Dumbbell Curl Overhead Triceps Extension Superset",
+                "eq": [
+                  "dumbbell"
+                ],
+                "weight": "每手 4–8 kg，2 組 × 12 下 (超級組)",
+                "rest": "45–60 秒",
+                "tips": "先做啞鈴彎舉，接著雙手持一支啞鈴過頭，屈肘放下至頭後再伸直。",
+                "novice": "過頭伸展用輕一點、手肘朝前不要向外張開；不穩可坐著做。"
+              },
+              {
+                "name": "錘式彎舉＋窄距掌上壓",
+                "en": "Dumbbell Hammer Curl + Close-Grip Push-Up",
+                "q": "Hammer Curl Close Grip Push Up",
+                "eq": [
+                  "dumbbell",
+                  "mat"
+                ],
+                "weight": "每手 4–8 kg 彎舉 12 下＋窄距掌上壓 8–12 下，2 組",
+                "rest": "45–60 秒",
+                "tips": "先做錘式彎舉（手掌相對、手肘貼身），接著做雙手靠近的掌上壓，手肘貼近身體。",
+                "novice": "窄距掌上壓可跪姿，或雙手撐在凳上做；彎舉不要甩身體。"
+              },
+              {
+                "name": "彈力帶彎舉＋三頭下壓",
+                "en": "Band Curl + Band Triceps Pushdown",
+                "q": "Resistance Band Biceps Curl Triceps Pushdown",
+                "eq": [
+                  "flat_band"
+                ],
+                "weight": "輕至中阻力彈力帶，2 組 × 12–15 下 (超級組)",
+                "rest": "45–60 秒",
+                "tips": "腳踩彈力帶中段做彎舉；接著把彈力帶固定在高處（用彈力帶專用門扣），向下壓直做三頭。",
+                "novice": "門扣要確認牢固；沒有固定點就改做彈力帶過頭三頭伸展。"
+              }
+            ]
+          },
+          {
+            "category": "08. 有氧心肺 (Zone 2 · 重訓後 20 分鐘)",
+            "target": "心肺耐力與全身協同",
+            "variants": [
+              {
+                "name": "直立 / 坐姿健身車",
+                "en": "Upright / Recumbent Exercise Bike",
+                "q": "Exercise Bike Upright",
+                "eq": [
+                  "bike"
+                ],
+                "weight": "阻力 5–7 級、踏頻 70–80 rpm · 20 分鐘",
+                "rest": "訓練結束",
+                "tips": "踏頻均勻平順，心率保持在綠色 Zone 2 有氧燃脂區間。",
+                "novice": "先調座椅，腳踩到最低點時膝蓋仍微彎；坐姿式 (Recumbent) 有靠背更省力。"
+              },
+              {
+                "name": "坡度跑步機",
+                "en": "Incline Treadmill Walk",
+                "eq": [
+                  "treadmill"
+                ],
+                "weight": "坡度 8–10%、速度 4.5–5.0 km/h · 20 分鐘",
+                "rest": "訓練結束",
+                "tips": "保持均勻呼吸與可交談的 Zone 2 強度，腳跟至腳尖自然滾動。",
+                "novice": "新手可由坡度 3–5%、速度 4.0–4.5 km/h 起步，再慢慢加；有安全夾 (Safety Clip) 的話夾在衣服上；手不要大力撐著扶手。"
+              },
+              {
+                "name": "滑步機",
+                "en": "Elliptical Trainer (Cross Trainer)",
+                "q": "Elliptical Trainer",
+                "eq": [
+                  "elliptical"
+                ],
+                "weight": "阻力 6–8 級、踏頻 50–60 rpm · 20 分鐘",
+                "rest": "訓練結束",
+                "tips": "雙手握住活動手把帶動全身，踏頻維持穩定平順。",
+                "novice": "雙腳先踩穩踏板才開始踏；螢幕上 Resistance 是阻力、RPM 是踏頻，可先從低阻力開始。"
+              },
+              {
+                "name": "踏台有氧",
+                "en": "Step-Up Cardio (Stairs / Low Step)",
+                "q": "Step up cardio low impact stairs",
+                "eq": [
+                  "step"
+                ],
+                "weight": "樓梯第一級或矮踏台，左右腳輪流上落 · 20 分鐘",
+                "rest": "訓練結束",
+                "tips": "整隻腳掌踏上台階，用前腳發力站上，再控制落地；保持 Zone 2 強度，每 2–3 分鐘換帶頭的腳。",
+                "novice": "踏台高度 15–20 cm 已足夠；旁邊有扶手或牆較安全，不要用會滑動的物件當踏台。"
+              }
+            ]
+          }
+        ],
+        "cooldown": [
+          {
+            "title": "眼鏡蛇式",
+            "en": "Cobra Pose",
+            "target": "腹直肌與前側筋膜",
+            "weight": "自體伸展 · 30 秒 × 2 組",
+            "rest": "中間休息 10 秒",
+            "tips": "手臂輕推上半身，雙肩遠離耳朵下沉，若下背感到壓迫請降低抬起幅度。",
+            "novice": "可改用前臂撐地 (Sphinx Pose)，比較輕鬆。"
+          },
+          {
+            "title": "胸肌伸展",
+            "en": "Doorway Chest Stretch",
+            "target": "胸大肌放鬆",
+            "weight": "自體伸展 · 每側 30 秒",
+            "rest": "左右切換",
+            "tips": "前臂貼於牆面或門框支撐，身體以胸部為軸心輕輕轉開，勿硬扭肩關節。",
+            "novice": "拉到微微緊就可以，不要拉到痛。"
+          },
+          {
+            "title": "側向延伸嬰兒式",
+            "en": "Child's Pose Side Reach",
+            "target": "背闊肌與下背肌群",
+            "weight": "自體伸展 · 每側 30 秒",
+            "rest": "左右交替",
+            "tips": "臀部往腳跟坐實，雙手向前伸展後斜向單側移動，感受對側背部拉長。",
+            "novice": "膝蓋不舒服可在膝下墊毛巾；臀部坐不到腳跟也沒問題。"
           }
         ]
       }
@@ -2019,15 +3593,24 @@
 
     // ---------- Persistent storage helpers ----------
     // 所有讀寫都包在 try/catch：若瀏覽器封鎖儲存功能，頁面仍可正常使用（只是不會記住）
-    const STORAGE_KEY_DONE = 'fit247_completed_v1';
-    const STORAGE_KEY_VARIANTS = 'fit247_variants_v1';
-    const STORAGE_KEY_DAY = 'fit247_day_v1';
-    const STORAGE_KEY_HOME = 'fit247_home_backup_v1'; // 居家模式開啟前的方案選擇（用作還原）
+    const STORAGE_KEY_DONE = 'fit247_completed_v2';
+    const STORAGE_KEY_VARIANTS = 'fit247_variants_v2';
+    const STORAGE_KEY_DAY = 'fit247_day_v2';
+    const STORAGE_KEY_HOME = 'fit247_home_backup_v2'; // 居家模式開啟前的方案選擇（用作還原）
+    const STORAGE_KEY_WEIGHTS = 'fit247_weights_v1';  // 每個動作「上次重量」
+
+    // 三天舊版的勾選與方案選擇不再適用於四天版本，啟動時清除
+    (function clearLegacyKeys() {
+      try {
+        ['fit247_completed_v1', 'fit247_variants_v1', 'fit247_day_v1', 'fit247_home_backup_v1']
+          .forEach(k => localStorage.removeItem(k));
+      } catch (e) { /* ignore */ }
+    })();
 
     function loadStoredDay() {
       try {
         const d = parseInt(localStorage.getItem(STORAGE_KEY_DAY), 10);
-        return (d === 1 || d === 2 || d === 3) ? d : 1;
+        return (d >= 1 && d <= 4) ? d : 1;
       } catch (e) {
         return 1;
       }
@@ -2065,6 +3648,7 @@
     let completedItems = loadStored(STORAGE_KEY_DONE);    // key: `d${day}_${type}_${idx}` -> true
     let chosenVariants = loadStored(STORAGE_KEY_VARIANTS); // key: `d${day}_m_${idx}` -> variant index (0, 1, 2)
     let homeBackup = loadStored(STORAGE_KEY_HOME);       // key: `d${day}` -> { `d${day}_m_${idx}`: variant index }
+    let weightLog = loadStored(STORAGE_KEY_WEIGHTS);     // key: 動作英文名 -> { kg, reps, date }
     let activeItem = null; // currently opened in bottom sheet
     let activeVariantIdx = 0;
 
@@ -2096,10 +3680,12 @@
     function updateResetSection() {
       const count = countCompleted();
       const vCount = countVariantsChanged();
+      const lCount = Object.keys(weightLog).length;
       document.getElementById('resetHint').textContent =
-        `三天合共已勾選 ${count} 項 ｜ 已改用替代方案 ${vCount} 項`;
+        `四天合共已勾選 ${count} 項 ｜ 已改用替代方案 ${vCount} 項 ｜ 已記錄重量 ${lCount} 個動作`;
       document.getElementById('resetBtn').disabled = count === 0;
       document.getElementById('resetVariantsBtn').disabled = vCount === 0;
+      document.getElementById('copyLogBtn').disabled = lCount === 0;
     }
 
     function renderView() {
@@ -2160,6 +3746,7 @@
                 <div class="t-main-title">${currentVariant.name}</div>
                 <div class="t-en">${currentVariant.en || ''}</div>
                 <div class="t-preview-spec">${currentVariant.weight} ｜ 休息 ${currentVariant.rest}</div>
+                ${lastLineHtml(currentVariant, item)}
               </div>
               <div class="t-arrow"><svg class="ico i-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div>
             </div>
@@ -2279,6 +3866,174 @@
       const q = obj.q || en;
       document.getElementById('dLinkImg').href = googleImagesUrl(q + ' exercise');
       document.getElementById('dLinkVideo').href = youtubeUrl(q + ' how to beginner');
+      renderLogCard(obj);
+    }
+
+    // ---------- 上次重量記錄 ----------
+    function todayStr() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+
+    function repRange(v) {
+      const m = (v.weight || '').match(/×\s*(\d+)\s*[–-]\s*(\d+)/);
+      return m ? { low: parseInt(m[1], 10), high: parseInt(m[2], 10) } : null;
+    }
+
+    function fmtLog(rec) {
+      if (!rec) return '';
+      const kg = (rec.kg !== null && rec.kg !== undefined) ? `${rec.kg} kg` : '自體體重';
+      const reps = (rec.reps !== null && rec.reps !== undefined) ? ` × ${rec.reps}` : '';
+      return kg + reps;
+    }
+
+    function isCardioCategory(item) {
+      return item.category.indexOf('有氧') !== -1;
+    }
+
+    function lastLineHtml(v, item) {
+      if (isCardioCategory(item)) return '';
+      const rec = weightLog[v.en];
+      return rec ? `<div class="t-last">上次 ${fmtLog(rec)}</div>` : '';
+    }
+
+    function isLoggable() {
+      if (!activeItem || activeItem.type !== 'main') return false;
+      return !isCardioCategory(workoutData[currentDay].main[activeItem.idx]);
+    }
+
+    function renderLogCard(v) {
+      const card = document.getElementById('dLogCard');
+      if (!isLoggable()) { card.style.display = 'none'; return; }
+      card.style.display = 'block';
+      const rec = weightLog[v.en];
+      document.getElementById('dLogLast').textContent = rec ? `${fmtLog(rec)}（${rec.date}）` : '尚無記錄';
+      const rr = repRange(v);
+      let hint = '';
+      if (rr) {
+        if (!rec) hint = `目標：每組 ${rr.low}–${rr.high} 下，全部組數達標後才加重量。`;
+        else if (rec.reps !== null && rec.reps !== undefined && rec.reps >= rr.high)
+          hint = `上次做到 ${rec.reps} 下（目標上限 ${rr.high}）。若每組都達標，今次可試加最小一級重量。`;
+        else hint = `目標：每組做到 ${rr.high} 下，全部組數達標後才加重量。`;
+      }
+      document.getElementById('dLogHint').textContent = hint;
+      document.getElementById('dLogKg').value = (rec && rec.kg !== null && rec.kg !== undefined) ? rec.kg : '';
+      document.getElementById('dLogReps').value = '';
+      document.getElementById('dLogMsg').textContent = '';
+    }
+
+    function saveWeightLog() {
+      if (!isLoggable()) return;
+      const item = workoutData[currentDay].main[activeItem.idx];
+      const v = item.variants[activeVariantIdx];
+      const msg = document.getElementById('dLogMsg');
+      const kgRaw = document.getElementById('dLogKg').value.trim();
+      const repsRaw = document.getElementById('dLogReps').value.trim();
+      const kg = kgRaw === '' ? null : parseFloat(kgRaw);
+      const reps = repsRaw === '' ? null : parseInt(repsRaw, 10);
+      if (kg === null && reps === null) { msg.textContent = '請至少填寫重量或次數'; return; }
+      if ((kg !== null && (isNaN(kg) || kg < 0)) || (reps !== null && (isNaN(reps) || reps < 0))) {
+        msg.textContent = '請輸入有效的數字'; return;
+      }
+      weightLog[v.en] = { kg: kg, reps: reps, date: todayStr() };
+      saveStored(STORAGE_KEY_WEIGHTS, weightLog);
+      renderLogCard(v);
+      document.getElementById('dLogMsg').textContent = '已儲存';
+      renderView();
+    }
+
+    // ---------- 複製重量記錄 ----------
+    function buildLogText() {
+      const lines = [];
+      const seen = {};
+      let count = 0;
+      Object.keys(workoutData).forEach(d => {
+        const day = workoutData[d];
+        const dayLines = [];
+        day.main.forEach(c => c.variants.forEach(v => {
+          const rec = weightLog[v.en];
+          if (rec && !seen[v.en]) {
+            seen[v.en] = true;
+            count++;
+            dayLines.push(`- ${v.name}（${v.en}）：${fmtLog(rec)}（${rec.date}）`);
+          }
+        }));
+        if (dayLines.length) { lines.push(day.title); dayLines.forEach(l => lines.push(l)); lines.push(''); }
+      });
+      const orphans = Object.keys(weightLog).filter(k => !seen[k]);
+      if (orphans.length) {
+        lines.push('其他');
+        orphans.forEach(k => { count++; lines.push(`- ${k}：${fmtLog(weightLog[k])}（${weightLog[k].date}）`); });
+        lines.push('');
+      }
+      const header = `24/7 Fitness 重量記錄（複製日期：${todayStr()}）`;
+      return { text: header + '\n\n' + lines.join('\n').trim() + '\n', count: count };
+    }
+
+    function legacyCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return !!ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function copyLog() {
+      const res = buildLogText();
+      if (!res.count) { showToast('尚未有重量記錄'); return; }
+      let ok = legacyCopy(res.text); // 先同步嘗試（保留點擊動作的授權）
+      if (!ok) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(res.text);
+            ok = true;
+          }
+        } catch (e) { ok = false; }
+      }
+      if (ok) showToast(`已複製 ${res.count} 個動作的重量記錄`);
+      else openCopyModal(res.text);
+    }
+
+    function openCopyModal(text) {
+      const ta = document.getElementById('copyText');
+      ta.value = text;
+      document.getElementById('copyModal').classList.add('active');
+      setTimeout(() => { ta.focus(); ta.select(); }, 60);
+    }
+
+    function closeCopyModal() {
+      document.getElementById('copyModal').classList.remove('active');
+    }
+
+    function copyFromModal() {
+      const ta = document.getElementById('copyText');
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      showToast(ok ? '已複製' : '請長按文字，手動選取後拷貝');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
     }
 
     function updateDrawerVariantButtons() {
@@ -2351,13 +4106,13 @@
         if (vCount === 0) return;
         titleEl.textContent = '重設所有替代方案？';
         textEl.textContent =
-          `Day 1 至 Day 3 合共 ${vCount} 項動作會改回「原定方案」。（勾選記錄不受影響）`;
+          `Day 1 至 Day 4 合共 ${vCount} 項動作會改回「原定方案」。（勾選記錄不受影響）`;
       } else {
         const count = countCompleted();
         if (count === 0) return;
         titleEl.textContent = '取消所有勾選？';
         textEl.textContent =
-          `將清除 Day 1 至 Day 3 合共 ${count} 項勾選記錄，此操作無法復原。（已選的替代方案不受影響）`;
+          `將清除 Day 1 至 Day 4 合共 ${count} 項勾選記錄，此操作無法復原。（已選的替代方案不受影響）`;
       }
 
       pendingReset = kind;
@@ -2399,7 +4154,7 @@
       document.getElementById('homeMode').classList.toggle('on', on);
       document.getElementById('homeModeSub').textContent = on
         ? '已開啟：今日主訓練全部為居家版；關閉會還原之前的選擇'
-        : '今日 6 項主訓練一鍵改用居家版';
+        : `今日 ${workoutData[currentDay].main.length} 項主訓練一鍵改用居家版`;
     }
 
     function toggleHomeMode() {
