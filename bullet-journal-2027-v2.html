@@ -158,9 +158,14 @@ input[type=date]{display:block;min-width:0;max-width:100%;min-height:46px;text-a
     <div class="card"><div class="khead"><h3>Key dates</h3><button class="pill primary" id="addev" type="button">+ Add</button></div><p class="note">Tap a date to open that day · ✎ to edit or delete</p><ul class="dates" id="dates"></ul></div>
     <div class="card"><div class="khead"><h3>Repeating tasks and events</h3><button class="pill primary" id="addrep" type="button">+ Add</button></div><p class="note">These appear in Daily as tasks or events on the days they repeat, starting from the date you choose.</p><ul class="dates" id="replist"></ul></div>
     <div class="card"><h3>Backup · move data between devices</h3>
-      <p class="note">Entries live in each browser. To move them from iPhone to MacBook: tap Export, copy the text, then paste it on the other device and tap Import.</p>
-      <textarea id="bk" rows="3" placeholder="Backup text appears here"></textarea>
-      <div class="chips"><button class="pill" id="exp" type="button">Export</button><button class="pill" id="imp" type="button">Import</button></div>
+      <p class="note">Entries live in each browser. Download a backup file, then restore it on this or another device. Keep the file private: it contains your whole journal.</p>
+      <div class="chips"><button class="pill primary" id="dlb" type="button">Download backup (.json)</button><button class="pill" id="rst" type="button">Restore from file</button></div>
+      <input type="file" id="bkfile" accept=".json,application/json" hidden>
+      <p class="note" id="bkstat"></p>
+      <details id="bkdet"><summary class="note">Backup as text instead</summary>
+        <textarea id="bk" rows="3" placeholder="Backup text appears here"></textarea>
+        <div class="chips"><button class="pill" id="exp" type="button">Export</button><button class="pill" id="imp" type="button">Import</button></div>
+      </details>
     </div>
   </section>
 </main>
@@ -577,19 +582,93 @@ function renderHabits(){
       el('p',{class:'lbl',text:'Year view · Dec 2026 – Dec 2027'}),yearMap(id,rule)));
   });
 }
+/* Backup: download / restore a .json file */
+let DL=null;
+try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+const unwrap=j=>j&&typeof j==='object'&&!Array.isArray(j)&&j.app&&j.data&&typeof j.data==='object'&&!Array.isArray(j.data)?j.data:j;
+function validBackup(o){
+  if(!o||typeof o!=='object'||Array.isArray(o))return false;
+  const ks=Object.keys(o);
+  if(!ks.some(k=>/^(d-|h-|t3-|w-|m\d|ev$|chores$|rep$)/.test(k)))return false;
+  for(const k of ks){
+    if(/^d-/.test(k)&&!(Array.isArray(o[k])&&o[k].every(e=>e&&typeof e==='object'&&typeof e.t==='string')))return false;
+  }
+  if(o.ev!==undefined&&!(Array.isArray(o.ev)&&o.ev.every(e=>Array.isArray(e)&&typeof e[0]==='string'&&typeof e[1]==='string')))return false;
+  if(o.rep!==undefined&&!(Array.isArray(o.rep)&&o.rep.every(e=>e&&typeof e==='object')))return false;
+  if(o.chores!==undefined&&!(Array.isArray(o.chores)&&o.chores.every(e=>e&&typeof e==='object'&&Array.isArray(e.log))))return false;
+  return true;
+}
+function summarize(o){
+  const days=Object.keys(o).filter(k=>/^d-\d{4}-\d\d-\d\d$/.test(k)&&o[k].length).sort();
+  let tasks=0;days.forEach(k=>o[k].forEach(e=>{if(e.k==='t')tasks++}));
+  return {n:days.length,first:days.length?days[0].slice(2):'',last:days.length?days[days.length-1].slice(2):'',tasks,chores:(o.chores||[]).length,dates:(o.ev||[]).length,reps:(o.rep||[]).length};
+}
+function loadEV(){EV=get('ev',null)||DEF.map(e=>e.slice());sortEV()}
+function applyBackup(o){
+  try{localStorage.setItem('bj2027-prev',JSON.stringify(S))}catch(e){}
+  const prev=S;
+  S=o;persist();bindAll();loadEV();show('year');
+  toast('Backup restored',()=>{S=prev;persist();bindAll();loadEV();show('year')});
+}
+function confirmRestore(o,when){
+  const x=summarize(o);
+  const txt=[when?`Backup from ${when}.`:'',`${x.n} day${x.n===1?'':'s'} with entries${x.n?` (${fy(x.first)} – ${fy(x.last)})`:''}, ${x.tasks} task${x.tasks===1?'':'s'}, ${x.chores} chore${x.chores===1?'':'s'}, ${x.dates} key date${x.dates===1?'':'s'}, ${x.reps} repeating item${x.reps===1?'':'s'}.`,'Your current data on this device will be replaced. You can undo right after.'].filter(Boolean).join(' ');
+  sheet('Replace data on this device?',(box,close)=>{
+    box.append(el('p',{class:'note',text:txt}));
+    opt(box,'Replace with this backup',()=>applyBackup(o),close,'danger');
+  });
+}
+function showStat(){
+  const t=get('lastbackup','');
+  $('#bkstat').textContent=t?`Last backup file: ${fy(t)}`:'No backup file saved yet.';
+}
+$('#dlb').onclick=()=>{
+  const name=`bullet-journal-backup-${TODAY}.json`;
+  const text=JSON.stringify({app:'bullet-journal-2027',version:1,exportedAt:new Date().toISOString(),data:S});
+  const done=m=>{set('lastbackup',TODAY);showStat();toast(m)};
+  if(DL){
+    DL.save({filename:name,data:text})
+      .then(r=>done(r&&r.status==='saved'?'Backup file saved':'Backup file sent'))
+      .catch(e=>toast(e&&e.code==='declined'?'Backup not saved':`Could not save the file · ${(e&&e.message)||'try Backup as text'}`));
+    return;
+  }
+  if(window.claude){toast('File download is not available here · use Backup as text');$('#bkdet').open=true;return}
+  try{
+    const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    done('Backup file downloaded · check your Downloads folder');
+  }catch(e){toast('Could not download the file · use Backup as text');$('#bkdet').open=true}
+};
+$('#rst').onclick=()=>$('#bkfile').click();
+$('#bkfile').onchange=ev=>{
+  const f=ev.target.files&&ev.target.files[0];ev.target.value='';
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    let o=null,when='';
+    try{
+      const j=JSON.parse(r.result);o=unwrap(j);
+      const dt=j&&j.exportedAt?new Date(j.exportedAt):null;
+      when=dt&&!isNaN(dt)?fy(ymd(dt)):'';
+    }catch(err){}
+    if(!validBackup(o)){toast('That file is not a journal backup');return}
+    confirmRestore(o,when);
+  };
+  r.onerror=()=>toast('Could not read the file');
+  r.readAsText(f);
+};
 $('#exp').onclick=()=>{
   const t=JSON.stringify(S), a=$('#bk');
   a.value=t;a.select();
   try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}
-  toast('Backup ready · copy the text');
+  toast('Backup text ready · copy it');
 };
 $('#imp').onclick=()=>{
-  let o;
-  try{o=JSON.parse($('#bk').value)}catch(e){}
-  if(!o||typeof o!=='object'||Array.isArray(o)){toast('Paste a valid backup first');return}
-  sheet('Replace data on this device?',(box,close)=>{
-    opt(box,'Replace with pasted backup',()=>{S=o;persist();bindAll();show('year');toast('Backup restored')},close,'danger');
-  });
+  let o=null;
+  try{o=unwrap(JSON.parse($('#bk').value))}catch(e){}
+  if(!validBackup(o)){toast('Paste a valid backup first');return}
+  confirmRestore(o,'');
 };
 
 /* Last done tab: recurring chores */
@@ -681,7 +760,7 @@ function renderChores(){
 /* Year tab + navigation */
 function saveEV(){sortEV();set('ev',EV)}
 const KT={b:['Birthday','sakura'],h:['Holiday','sun'],a:['Important deadline','tulip'],o:['Other','cosmos']};
-const typeOf=e=>e[2]||(/holiday|Chinese New Year/i.test(e[1])?'h':'o');
+const typeOf=e=>KT[e[2]]?e[2]:(/holiday|Chinese New Year/i.test(e[1])?'h':'o');
 const cdTxt=d=>{const n=dayDiff(d,TODAY);return n===0?'Today':n===1?'Tomorrow':n>1?`${n} days left`:`${-n} day${n<-1?'s':''} ago`};
 function evForm(i){
   const e=i>=0?EV[i]:[HOME,'','o'];
@@ -764,13 +843,14 @@ function renderReps(){
 }
 $('#addev').onclick=()=>evForm(-1);
 $('#addrep').onclick=()=>repForm();
-const R={daily:renderDaily,weekly:renderWeekly,months:renderMonths,habits:renderHabits,chores:renderChores,year:()=>{renderDates();renderReps()}};
+const R={daily:renderDaily,weekly:renderWeekly,months:renderMonths,habits:renderHabits,chores:renderChores,year:()=>{renderDates();renderReps();showStat()}};
 function show(n){
   $$('.tab').forEach(s=>s.hidden=s.id!==n);
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===n));
   cur=n;window.scrollTo(0,0);R[n]();
 }
 $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+showStat();
 $$('#tabs [data-ic]').forEach(i=>i.append(ficon(i.dataset.ic,24)));
 bindAll();
 go(HOME);
