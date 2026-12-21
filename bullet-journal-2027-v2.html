@@ -210,7 +210,7 @@ const DEF=[
 ];
 const sortEV=()=>EV.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
 const evOf=s=>{const l=EV.filter(e=>e[0]===s);return l.length?[s,l.map(e=>e[1]).join(' · ')]:undefined};
-const HB=[['ex','sun','Exercise · 運動','all'],['en','tulip','English 40 min · 英文','all'],['st','daisy','Study 4h+ · 讀書','all'],['rd','lotus','Reading 2h · 閱讀','all']];
+const HB=[['ex','sun','Exercise · 運動','all'],['en','tulip','English 40 min · 英文','all'],['ps','daisy','Psychology · 心理學','all'],['co','cosmos','Counselling · 輔導','all'],['rd','lotus','Reading 2h · 閱讀','all'],['nw','sakura','Something new · 新知識','all','Something new']];
 
 let S={};
 try{S=JSON.parse(localStorage.getItem('bj2027')||'{}')||{}}catch(e){S={}}
@@ -389,7 +389,7 @@ function topThree(key){
 }
 function dayBody(d,L,hl){
   const b=el('div',{class:'card'});
-  b.append(el('h3',{text:'Habits'}),el('div',{class:'chips'},...hl.map(h=>el('button',{class:'chip'+(hon(h[0],d)?' on':''),type:'button',on:{click:()=>{set(`h-${h[0]}-${d}`,!hon(h[0],d));refresh()}}},ficon(h[1],18),h[2].split(' ')[0]))));
+  b.append(el('h3',{text:'Habits'}),el('div',{class:'chips'},...hl.map(h=>el('button',{class:'chip'+(hon(h[0],d)?' on':''),type:'button',on:{click:()=>{set(`h-${h[0]}-${d}`,!hon(h[0],d));refresh()}}},ficon(h[1],18),h[4]||h[2].split(' ')[0]))));
   b.append(el('h3',{text:'Bullet log'}));
   const ul=el('ul',{class:'ents'});
   if(!L.length)ul.append(el('li',{class:'empty',text:'Nothing logged yet.'}));
