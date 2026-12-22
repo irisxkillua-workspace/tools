@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600&display=swap">
 <style>
 [hidden]{display:none!important}
-:root{color-scheme:light;--bg:#eef9f9;--paper:#ffffff;--text:#16292a;--accent:#0f5558;--fill:#85CED1;--on-fill:#06191a;--line:#bfe3e4;--muted:#4f6a6b;--chip:#d6eff0;
+:root{color-scheme:light;--bg:#eef9f9;--paper:#ffffff;--text:#16292a;--accent:#0f5558;--fill:#85CED1;--on-fill:#06191a;--line:#bfe3e4;--muted:#4f6a6b;--chip:#d6eff0;--l1:#d6eff0;--l2:#b5e1e3;--l3:#85CED1;--l4:#55b4b9;
   --display:Limelight,Georgia,serif;--ui:"Josefin Sans","Trebuchet MS",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1a1b;--paper:#132729;--text:#e6f6f6;--accent:#85CED1;--fill:#85CED1;--on-fill:#06191a;--line:#24484a;--muted:#9fbcbd;--chip:#1b3638}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1a1b;--paper:#132729;--text:#e6f6f6;--accent:#85CED1;--fill:#85CED1;--on-fill:#06191a;--line:#24484a;--muted:#9fbcbd;--chip:#1b3638}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1a1b;--paper:#132729;--text:#e6f6f6;--accent:#85CED1;--fill:#85CED1;--on-fill:#06191a;--line:#24484a;--muted:#9fbcbd;--chip:#1b3638;--l1:#1d3c3e;--l2:#2b5d60;--l3:#5aa9ad;--l4:#85CED1}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1a1b;--paper:#132729;--text:#e6f6f6;--accent:#85CED1;--fill:#85CED1;--on-fill:#06191a;--line:#24484a;--muted:#9fbcbd;--chip:#1b3638;--l1:#1d3c3e;--l2:#2b5d60;--l3:#5aa9ad;--l4:#85CED1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 var(--ui);padding:max(10px,env(safe-area-inset-top,0px)) 12px calc(92px + env(safe-area-inset-bottom,0px))}
 button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
@@ -64,10 +64,10 @@ textarea{resize:vertical}
 .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:13px;margin-bottom:6px}
 .dow{color:var(--muted);font-size:11px}
-.cd{border:0;background:none;padding:0;min-height:38px;border-radius:8px;font-size:14px}
-.cd.ev{background:var(--fill);color:var(--on-fill);font-weight:600}
-.cd.today{outline:2px solid var(--accent)}
-.cd.has{box-shadow:inset 0 -3px 0 var(--accent)}
+.cd{position:relative;border:0;background:none;padding:0;aspect-ratio:1;min-height:0;border-radius:50%;font-size:14px}
+.cd.ev{font-weight:700}
+.cd.ev::after{content:'';position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--accent)}
+.cd.today{outline:2px solid var(--accent);outline-offset:1px;font-weight:700}
 .hcal{gap:6px}
 .hd{height:42px;border-radius:50%;border:1px solid var(--line);background:var(--chip);padding:0;font-size:14px}
 .hd.on{background:var(--fill);border-color:var(--fill);color:var(--on-fill);font-weight:600}
@@ -92,11 +92,9 @@ textarea{resize:vertical}
 .strip{display:flex;gap:4px;margin-bottom:12px}
 .sd{flex:1;min-height:56px;border:1px solid var(--line);background:var(--paper);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;padding:2px 0}
 .sd small{font-size:11px;color:var(--muted)}
-.sd.on{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
-.sd.on small{color:var(--on-fill)}
-.sd.today{box-shadow:0 0 0 2px var(--accent)}
-.sd.has{box-shadow:inset 0 -3px 0 var(--accent)}
-.sd.today.has{box-shadow:0 0 0 2px var(--accent),inset 0 -3px 0 var(--accent)}
+.sd{position:relative}
+.sd.on{box-shadow:0 0 0 2px var(--accent);font-weight:700}
+.sd.today::after{content:'';position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--accent)}
 .t3r{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .t3r input{flex:1;margin:0}
 .dn{text-decoration:line-through;color:var(--muted)}
@@ -124,7 +122,7 @@ input[type=date]{display:block;min-width:0;max-width:100%;min-height:46px;text-a
 .hist span{flex:1}
 .hist small{color:var(--muted)}
 .del{border:0;background:none;color:var(--muted);font-size:16px;min-width:44px;min-height:44px}
-.cal>.cd:not(.ev):nth-child(7n+1),.cal>.cd:not(.ev):nth-child(7n),.hcal>.hd:not(.on):nth-child(7n+1),.hcal>.hd:not(.on):nth-child(7n),.cal>.dow:nth-child(7n+1),.cal>.dow:nth-child(7n){color:var(--accent)}
+.cal>.cd:nth-child(7n+1),.cal>.cd:nth-child(7n),.hcal>.hd:not(.on):nth-child(7n+1),.hcal>.hd:not(.on):nth-child(7n),.cal>.dow:nth-child(7n+1),.cal>.dow:nth-child(7n){color:var(--accent)}
 .jump b{margin-right:8px}
 .krow .jump b{min-width:96px}
 .krow .cstat{margin:0 4px 0 0;white-space:nowrap}
@@ -136,6 +134,11 @@ input[type=date]{display:block;min-width:0;max-width:100%;min-height:46px;text-a
 .yc.on{background:var(--fill)}
 .yc.na{background:transparent}
 .yc.today{outline:1.5px solid var(--accent)}
+.lv1{background:var(--l1)}
+.lv2{background:var(--l2)}
+.lv3{background:var(--l3);color:var(--on-fill)}
+.lv4{background:var(--l4);color:var(--on-fill)}
+.cal>.cd.lv3:nth-child(n),.cal>.cd.lv4:nth-child(n){color:var(--on-fill)}
 .mv{color:var(--muted);font-style:italic}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
@@ -145,7 +148,7 @@ input[type=date]{display:block;min-width:0;max-width:100%;min-height:46px;text-a
 <main>
   <section id="daily" class="tab"><div id="dailybox"></div></section>
   <section id="weekly" class="tab" hidden><div id="weeklybox"></div></section>
-  <section id="months" class="tab" hidden><p class="note">Weeks start on Sunday · filled day = key date · underline = has entries · ring = today</p><div class="grid2" id="mgrid"></div></section>
+  <section id="months" class="tab" hidden><p class="note">Weeks start on Sunday · darker day = more tasks and events · dot = key date · ring = today</p><div class="grid2" id="mgrid"></div></section>
   <section id="habits" class="tab" hidden><div id="habbox"></div></section>
   <section id="chores" class="tab" hidden><div id="choresbox"></div></section>
   <section id="year" class="tab" hidden>
@@ -417,8 +420,8 @@ function renderDaily(){
     el('button',{class:'ic',text:'Today',on:{click:()=>go(HOME)}})));
   const st=el('div',{class:'strip'});
   for(let i=0;i<7;i++){
-    const d=addD(wk,i), has=ents(d).some(e=>e.k==='t'&&!e.done);
-    st.append(el('button',{class:'sd'+(d===sel?' on':'')+(d===TODAY?' today':'')+(has?' has':''),type:'button','aria-label':lab(d),on:{click:()=>go(d)}},el('small',{text:DN[pd(d).getDay()].slice(0,3)}),String(pd(d).getDate())));
+    const d=addD(wk,i);
+    st.append(el('button',{class:'sd'+(d===sel?' on':'')+(d===TODAY?' today':'')+lvc(d),type:'button','aria-label':lab(d),on:{click:()=>go(d)}},el('small',{text:DN[pd(d).getDay()].slice(0,3)}),String(pd(d).getDate())));
   }
   box.append(st);
   const dl2=dueList();
@@ -488,11 +491,11 @@ function renderWeekly(){
   for(let i=0;i<7;i++){
     const d=addD(wk,i);genFor(d);
     const L=ents(d), ev=evOf(d);
-    const T=L.filter(e=>e.k==='t'), dn=T.filter(e=>e.done).length, hl=HB.filter(h=>h[3]==='all'||isWk(d));
+    const ds=dayStats(d), hl=HB.filter(h=>h[3]==='all'||isWk(d));
     const c=el('section',{class:'card wd'});
     c.append(el('button',{class:'dh',type:'button','aria-label':'Open '+lab(d),on:{click:()=>go(d)}},
       el('b',{text:lab(d)}),...(ev?[ficon('sakura',16)]:[]),
-      el('small',{text:(T.length?`${dn}/${T.length}  `:'')+hl.map(h=>hon(h[0],d)?'●':'○').join('')})));
+      el('small',{text:(ds.tot?`${ds.done}/${ds.tot}  `:'')+hl.map(h=>hon(h[0],d)?'●':'○').join('')})));
     if(ev)c.append(el('div',{class:'badge',text:ev[1]}));
     [1,2,3].forEach(n=>{const t=get(`t3-${d}-${n}`,''), mv=get(`t3-${d}-${n}m`,'');if(t)c.append(el('div',{class:'t3s'+(get(`t3-${d}-${n}x`,false)?' dn':'')+(mv?' mv':''),text:(mv?'> ':'❀ ')+t+(mv?` → ${lab(mv)}`:'')}))});
     const ul=el('ul',{class:'ents'});
@@ -502,15 +505,29 @@ function renderWeekly(){
   }
 }
 
+/* Day load: tasks (including Top 3) and events */
+const nrm=t=>String(t||'').trim().toLowerCase();
+function dayStats(d){
+  const L=ents(d), tk=L.filter(e=>e.k==='t');
+  let tot=tk.length, done=tk.filter(e=>e.done).length;
+  const evs=L.filter(e=>e.k==='e').length, idx={};
+  tk.forEach(e=>{const k=nrm(e.t);(idx[k]=idx[k]||[]).push(e)});
+  [1,2,3].forEach(n=>{
+    const k=`t3-${d}-${n}`, t=nrm(get(k,''));
+    if(!t||get(k+'m',''))return;
+    const isDone=!!get(k+'x',false), pair=idx[t]&&idx[t].shift();
+    if(pair){if(isDone&&!pair.done)done++}
+    else{tot++;if(isDone)done++}
+  });
+  return {tot,done,evs};
+}
+const lvc=d=>{const s=dayStats(d),n=s.tot+s.evs;return n?' lv'+(n>=7?4:n>=5?3:n>=3?2:1):''};
+
 /* Months tab */
 function mstat(m,y=2027){
-  let td=0,tt2=0,ex=0;
-  for(let d=1,n=new Date(y,m+1,0).getDate();d<=n;d++){
-    const k=iso(m,d,y);
-    ents(k).forEach(x=>{if(x.k==='t'){tt2++;if(x.done)td++}});
-    if(hon('ex',k))ex++;
-  }
-  return [td,tt2,ex];
+  let td=0,tt2=0;
+  for(let d=1,n=new Date(y,m+1,0).getDate();d<=n;d++){const x=dayStats(iso(m,d,y));td+=x.done;tt2+=x.tot}
+  return [td,tt2];
 }
 const MLIST=[[2026,11],...MN.map((_,m)=>[2027,m])];
 function renderMonths(){
@@ -521,12 +538,12 @@ function renderMonths(){
     ['S','M','T','W','T','F','S'].forEach(x=>cal.append(el('span',{class:'dow',text:x})));
     for(let i=0;i<off;i++)cal.append(el('span'));
     for(let d=1;d<=n;d++){
-      const k=iso(m,d,y), ev=evOf(k), has=ents(k).length>0;
-      cal.append(el('button',{class:'cd'+(ev?' ev':'')+(k===TODAY?' today':'')+(has?' has':''),type:'button',title:ev?ev[1]:'',text:String(d),on:{click:()=>go(k)}}));
+      const k=iso(m,d,y), ev=evOf(k);
+      cal.append(el('button',{class:'cd'+(ev?' ev':'')+(k===TODAY?' today':'')+lvc(k),type:'button',title:ev?ev[1]:'',text:String(d),on:{click:()=>go(k)}}));
     }
-    const [td,tt2,ex]=mstat(m,y);
+    const [td,tt2]=mstat(m,y);
     const card=el('article',{class:'card'},el('h3',{text:y===2027?MN[m]:`${MN[m]} ${y}`}),
-      el('div',{class:'stats'},el('span',{class:'stat'},ficon('daisy',16),`Tasks done ${td}/${tt2}`),el('span',{class:'stat'},ficon('sun',16),`Exercise days ${ex}`)),
+      el('div',{class:'stats'},el('span',{class:'stat'},ficon('daisy',16),`Tasks done ${td}/${tt2}`)),
       cal,el('p',{class:'lbl',text:'Top 3 this month'}));
     [1,2,3].forEach(i=>{const x=el('input',{placeholder:`Priority ${i}`});bind(x,`${kp}-${i}`);card.append(x)});
     const ta=el('textarea',{rows:'3',placeholder:'Notes'});bind(ta,`${kp}-n`);
