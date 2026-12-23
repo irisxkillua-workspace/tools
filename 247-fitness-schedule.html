@@ -1219,6 +1219,197 @@
       text-align: center;
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ===== v10: habit tracker (weekly strip + year overview with circular cells) ===== */
+    .view-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #E4EFF6;
+      border: 1.5px solid #4F85A6;
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 10px;
+    }
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: #2C5873;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 9px 4px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+    .view-btn.active { background: #0C324A; color: #FFFFFF; box-shadow: 0 4px 12px rgba(12, 50, 74, 0.25); }
+
+    .habit-card {
+      background: #FFFFFF;
+      border: 1.5px solid #4F85A6;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(12, 50, 74, 0.10);
+    }
+    #wkCard, #yearCard { scroll-margin-top: 210px; }
+
+    .wk-head-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .wk-title { font-size: 0.92rem; font-weight: 800; color: #0C324A; text-align: center; padding: 0 6px; }
+    .wk-nav {
+      background: #E4EFF6;
+      border: 1px solid #679CBC;
+      color: #0C324A;
+      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      font-size: 1.1rem;
+      flex: none;
+    }
+    .wk-nav:disabled { opacity: 0.4; cursor: default; }
+
+    .wk-grid { display: grid; grid-template-columns: 74px repeat(7, minmax(0, 1fr)); gap: 6px 2px; align-items: center; }
+    .wk-head { display: flex; flex-direction: column; align-items: center; font-size: 0.7rem; color: #2C5873; line-height: 1.3; }
+    .wk-head .wk-date { font-size: 0.78rem; font-weight: 800; color: #0C324A; min-width: 22px; text-align: center; border-radius: 999px; padding: 1px 0; }
+    .wk-head.is-today .wk-date { background: #0C324A; color: #FFFFFF; }
+    .wk-name { font-size: 0.85rem; font-weight: 800; color: #0C324A; }
+    .wk-streak { font-size: 0.68rem; color: #2C5873; }
+
+    .hcell {
+      -webkit-appearance: none;
+      appearance: none;
+      border: none;
+      background: none;
+      padding: 0;
+      height: 38px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .hcell:disabled { cursor: default; }
+    .dot { width: 26px; height: 26px; border-radius: 50%; box-sizing: border-box; display: block; }
+    .dot.done { background: #C11720; }
+    .dot.today { border: 2px solid #C11720; background: #FFFFFF; }
+    .dot.miss { border: 1.5px solid #4F85A6; background: #FFFFFF; }
+    .dot.future { border: 1px solid #B9D9DB; background: #FFFFFF; }
+    .dot.off { background: #E4EFF6; }
+    .hcell:focus-visible .dot, .mcell:focus-visible { outline: 2px solid #679CBC; outline-offset: 2px; }
+
+    .wk-summary { margin-top: 10px; font-size: 0.78rem; color: #2C5873; text-align: center; }
+    .wk-actions { display: flex; justify-content: center; margin-top: 10px; }
+    .today-btn {
+      background: #FFFFFF;
+      color: #0C324A;
+      border: 1.5px solid #0C324A;
+      border-radius: 12px;
+      padding: 9px 18px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .today-btn:active { transform: scale(0.97); }
+
+    .year-note { font-size: 0.74rem; color: #2C5873; margin-bottom: 12px; line-height: 1.5; }
+    .year-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .ymonth { width: 100%; max-width: 300px; margin: 0 auto; }
+    .ymonth-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+    .ymonth-head span:first-child { font-size: 0.92rem; font-weight: 800; color: #0C324A; }
+    .ymonth-avg { font-size: 0.76rem; color: #2C5873; }
+    .ywk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; font-size: 0.68rem; color: #6b8294; text-align: center; margin-bottom: 4px; }
+    .ycells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .mcell { aspect-ratio: 1; border-radius: 50%; border: none; padding: 0; display: block; box-sizing: border-box; }
+    button.mcell { -webkit-appearance: none; appearance: none; cursor: pointer; }
+    .mcell.pad { background: transparent; }
+    .mcell.lv0 { background: #E4EFF6; }
+    .mcell.lv1 { background: rgba(193, 23, 32, 0.30); }
+    .mcell.lv2 { background: rgba(193, 23, 32, 0.60); }
+    .mcell.lv3 { background: #C11720; }
+    .mcell.fut { background: #FFFFFF; border: 1px solid #B9D9DB; }
+    .mcell.tdy { outline: 2px solid #0C324A; outline-offset: 1px; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 14px; font-size: 0.72rem; color: #2C5873; align-items: center; }
+    .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: -2px; }
+    .legend .lg0 { background: #E4EFF6; }
+    .legend .lg1 { background: rgba(193, 23, 32, 0.30); }
+    .legend .lg2 { background: rgba(193, 23, 32, 0.60); }
+    .legend .lg3 { background: #C11720; }
+
+    /* ===== v11: date numbers in the year overview, backup & restore ===== */
+    .mcell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #0C324A;
+      line-height: 1;
+    }
+    .mcell.lv1 { background: rgba(193, 23, 32, 0.30); }
+    .mcell.lv2 { background: rgba(193, 23, 32, 0.55); }
+    .mcell.lv3 { color: #FFFFFF; }
+    .mcell.fut { color: #5d7686; }
+    .mcell.pre { background: transparent; border: 1px dashed #B9D9DB; color: #7d95a4; font-weight: 600; }
+    .legend .lg2 { background: rgba(193, 23, 32, 0.55); }
+    .legend .lgpre { background: transparent; border: 1px dashed #7d95a4; box-sizing: border-box; }
+
+    .backup-card { margin-top: 18px; }
+    .backup-title { font-size: 0.92rem; font-weight: 800; color: #0C324A; margin-bottom: 4px; }
+    .backup-note { font-size: 0.76rem; color: #2C5873; line-height: 1.5; }
+    .backup-status { font-size: 0.78rem; font-weight: 700; color: #0C324A; margin: 8px 0 10px; }
+    .backup-status.warn { color: #C11720; }
+    .backup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .backup-actions .reset-btn { margin-top: 0 !important; padding: 12px 8px; font-size: 0.85rem; }
+    .undo-link {
+      display: block;
+      margin: 12px auto 0;
+      background: none;
+      border: none;
+      color: #0C324A;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .file-pick {
+      position: relative;
+      display: block;
+      text-align: center;
+      padding: 12px;
+      border: 1.5px solid #0C324A;
+      border-radius: 12px;
+      background: #0C324A;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .file-pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+    .import-msg { min-height: 1.2em; margin-top: 8px; font-size: 0.8rem; font-weight: 700; color: #C11720; }
+    .import-summary {
+      white-space: pre-line;
+      background: #E4EFF6;
+      border: 1.5px solid #4F85A6;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0C324A;
+      line-height: 1.6;
+    }
+    .import-cancel { width: 100%; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -1231,6 +1422,12 @@
         <span class="badge">上下肢分化</span>
       </div>
       <button class="rules-btn" onclick="toggleRules(true)"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 3h5M12 3v2.5M18 7l1.5-1.5"/></svg> 休息與原則</button>
+    </div>
+
+    <!-- View switch: training / habits -->
+    <div class="view-switch" role="group" aria-label="切換檢視">
+      <button class="view-btn active" data-view="train" aria-pressed="true" onclick="setView('train', true)">訓練</button>
+      <button class="view-btn" data-view="habit" aria-pressed="false" onclick="setView('habit', true)">習慣</button>
     </div>
 
     <!-- Day Selector Tabs -->
@@ -1256,6 +1453,7 @@
 
   <!-- Main Timeline Content -->
   <main>
+    <div id="trainView">
     <div class="overview-card" id="overviewCard">
       <!-- Dynamic populated -->
     </div>
@@ -1285,6 +1483,39 @@
       <button class="reset-btn copy-btn" id="copyLogBtn" onclick="copyLog()"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg> 複製重量記錄</button>
       <button class="reset-btn" id="resetBtn" onclick="openResetConfirm('checks')"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v4.5h4.5"/></svg> 取消所有勾選</button>
       <button class="reset-btn" id="resetVariantsBtn" onclick="openResetConfirm('variants')"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg> 重設所有替代方案為原定</button>
+    </div>
+  <div class="backup-slot"></div>
+    </div><!-- /trainView -->
+
+    <!-- Habit tracker -->
+    <div id="habitView" style="display:none;">
+      <div class="section-title"><svg class="ico i-sec" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg> 每週打卡</div>
+      <div class="habit-card" id="wkCard">
+        <div class="wk-head-row">
+          <button class="wk-nav" id="wkPrev" onclick="habitWeek(-1)" aria-label="上一週"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <div class="wk-title" id="wkTitle"></div>
+          <button class="wk-nav" id="wkNext" onclick="habitWeek(1)" aria-label="下一週"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="wk-grid" id="wkGrid"></div>
+        <div class="wk-summary" id="wkSummary"></div>
+        <div class="wk-actions"><button class="today-btn" onclick="habitToday()">回到今天</button></div>
+      </div>
+
+      <div class="section-title"><svg class="ico i-sec" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg> 年度總覽</div>
+      <div class="habit-card" id="yearCard">
+        <div class="year-note">2026-12-22 至 2027-12-31，每天以完成的習慣數顯示深淺；虛線圓圈是追蹤開始前的日子。點日期可跳到該週補打。</div>
+        <div class="year-grid" id="yearGrid"></div>
+        <div class="legend">
+          <span><i class="lg0"></i>0 項</span>
+          <span><i class="lg1"></i>1–2 項</span>
+          <span><i class="lg2"></i>3–4 項</span>
+          <span><i class="lg3"></i>5 項全完成</span>
+          <span><i class="lgpre"></i>開始前</span>
+        </div>
+      </div>
+
+      <button class="reset-btn copy-btn" id="copyHabitBtn" onclick="copyHabits()"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg> 複製習慣記錄</button>
+      <div class="backup-slot"></div>
     </div>
   </main>
 
@@ -1395,6 +1626,8 @@
         <li><strong>四天排程：</strong> 建議週一 下肢 A、週二 上肢 A、週四 下肢 B、週五 上肢 B。每節重訓後做 20 分鐘 Zone 2 有氧；標示「選做」的手臂動作，時間緊可以跳過。</li>
         <li><strong>適應期：</strong> 頭兩週每個動作先做 2 組，適應後再加到頁面建議的組數，比較容易堅持。</li>
         <li><strong>上次重量：</strong> 在動作詳情填寫重量和次數並儲存，下次會顯示「上次」。每組都做到次數上限後，才加最小一級重量。記錄只存在這部手機的瀏覽器，可用最底的「複製重量記錄」備份。</li>
+        <li><strong>習慣追蹤：</strong> 頂部切換到「習慣」。每週橫列打卡（喝水、步數、睡眠、健身、瑜珈），完成為實色紅點；下方年度總覽以顏色深淺顯示每天完成了幾項，點日期可跳到該週補打。記錄只存在這部手機的瀏覽器，可用「複製習慣記錄」備份。</li>
+        <li><strong>備份與還原：</strong> 頁面底部的「備份與還原」可把重量記錄和習慣記錄匯出成 .json 檔，之後用「匯入備份」還原。換手機或清除瀏覽資料前請先匯出；建議每週備份一次。</li>
         <li><strong>找不到器材：</strong> 動作內的器材圖示只是簡化示意，實物外觀會因品牌而異；請點「看器材相片」對照，仍找不到就換同一項的其他方案。</li>
       </ul>
     </div>
@@ -1418,7 +1651,7 @@
   <div class="modal-overlay" id="copyModal" onclick="closeCopyModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="modal-title">
-        <span>複製重量記錄</span>
+        <span id="copyModalTitle">複製重量記錄</span>
         <span class="modal-close" onclick="closeCopyModal()">&times;</span>
       </div>
       <p class="modal-text">這個瀏覽器不允許自動複製。請長按下面的文字全選後拷貝，或按「全選並複製」再試一次。</p>
@@ -1426,6 +1659,38 @@
       <div class="confirm-actions">
         <button class="confirm-cancel" onclick="closeCopyModal()">關閉</button>
         <button class="confirm-ok copy-ok" onclick="copyFromModal()">全選並複製</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import backup modal -->
+  <div class="modal-overlay" id="importModal" onclick="closeImportModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-title">
+        <span>匯入備份</span>
+        <span class="modal-close" onclick="closeImportModal()">&times;</span>
+      </div>
+      <div id="importStep1">
+        <p class="modal-text">選擇之前匯出的備份檔（.json）。</p>
+        <label class="file-pick"><input type="file" id="importFile" accept=".json,application/json,text/plain" onchange="onImportFile(this)"><span>選擇備份檔</span></label>
+        <p class="modal-text" style="margin-top:14px;">選不到檔案時，可以貼上備份內容：</p>
+        <textarea class="copy-area" id="importPaste" placeholder="貼上備份內容"></textarea>
+        <div class="import-msg" id="importMsg" role="alert"></div>
+        <div class="confirm-actions">
+          <button class="confirm-cancel" onclick="closeImportModal()">取消</button>
+          <button class="confirm-ok copy-ok" onclick="onImportPaste()">讀取</button>
+        </div>
+      </div>
+      <div id="importStep2" style="display:none;">
+        <div class="import-summary" id="importSummary"></div>
+        <p class="modal-text"><strong>合併：</strong>保留現有資料並加入備份內容（同一動作取較新的日期，習慣取聯集）。</p>
+        <p class="modal-text" style="margin-top:8px;"><strong>取代：</strong>用備份內容完全取代現有的重量與習慣記錄。</p>
+        <p class="modal-text" style="margin-top:8px;">匯入後可在備份卡片按「撤銷上次匯入」還原。</p>
+        <div class="confirm-actions">
+          <button class="confirm-ok copy-ok" onclick="applyImport('merge')">合併</button>
+          <button class="confirm-ok" onclick="applyImport('replace')">取代</button>
+        </div>
+        <button class="confirm-cancel import-cancel" onclick="closeImportModal()">取消</button>
       </div>
     </div>
   </div>
@@ -3599,6 +3864,8 @@
     const STORAGE_KEY_DAY = 'fit247_day_v2';
     const STORAGE_KEY_HOME = 'fit247_home_backup_v2'; // 居家模式開啟前的方案選擇（用作還原）
     const STORAGE_KEY_WEIGHTS = 'fit247_weights_v1';  // 每個動作「上次重量」
+    const STORAGE_KEY_HABITS = 'fit247_habits_v1';    // 習慣打卡 { 'YYYY-MM-DD': [習慣 id] }
+    const STORAGE_KEY_VIEW = 'fit247_view_v1';        // 上次看的檢視（訓練／習慣）
 
     // 三天舊版的勾選與方案選擇不再適用於四天版本，啟動時清除
     (function clearLegacyKeys() {
@@ -3659,6 +3926,12 @@
 
     function init() {
       switchDay(loadStoredDay()); // 重開時回到上次看的 Day
+      habitWeekStart = hbWeekStartOf(hbClamp(todayStr()));
+      let v = 'train';
+      try { v = localStorage.getItem(STORAGE_KEY_VIEW) === 'habit' ? 'habit' : 'train'; } catch (e) { /* ignore */ }
+      setView(v, false); // 重開時回到上次看的檢視
+      initDownloads();
+      renderBackupCards();
     }
 
     function switchDay(day) {
@@ -3687,6 +3960,7 @@
       document.getElementById('resetBtn').disabled = count === 0;
       document.getElementById('resetVariantsBtn').disabled = vCount === 0;
       document.getElementById('copyLogBtn').disabled = lCount === 0;
+      renderBackupCards();
     }
 
     function renderView() {
@@ -4007,8 +4281,9 @@
       else openCopyModal(res.text);
     }
 
-    function openCopyModal(text) {
+    function openCopyModal(text, title) {
       const ta = document.getElementById('copyText');
+      document.getElementById('copyModalTitle').textContent = title || '複製重量記錄';
       ta.value = text;
       document.getElementById('copyModal').classList.add('active');
       setTimeout(() => { ta.focus(); ta.select(); }, 60);
@@ -4035,6 +4310,449 @@
       el.classList.add('show');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // ---------- 習慣追蹤（每週打卡＋年度總覽）----------
+    const HABIT_START = '2026-12-22';
+    const HABIT_END = '2027-12-31';
+    const HABITS = [
+      { id: 'water', name: '喝水' },
+      { id: 'steps', name: '步數' },
+      { id: 'sleep', name: '睡眠' },
+      { id: 'workout', name: '健身' },
+      { id: 'yoga', name: '瑜珈' }
+    ];
+    const WEEKDAY_ZH = ['日', '一', '二', '三', '四', '五', '六'];
+    let habitLog = (function () {
+      const raw = loadStored(STORAGE_KEY_HABITS);
+      const clean = {};
+      Object.keys(raw).forEach(d => {
+        if (Array.isArray(raw[d])) {
+          const ids = raw[d].filter((id, i, a) => HABITS.some(h => h.id === id) && a.indexOf(id) === i);
+          if (ids.length) clean[d] = ids;
+        }
+      });
+      return clean;
+    })();
+    let habitWeekStart = null;
+    let currentView = 'train';
+
+    function hbParse(s) { const p = s.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+    function hbPad(n) { return String(n).padStart(2, '0'); }
+    function hbFmt(d) { return `${d.getUTCFullYear()}-${hbPad(d.getUTCMonth() + 1)}-${hbPad(d.getUTCDate())}`; }
+    function hbAdd(s, n) { const d = hbParse(s); d.setUTCDate(d.getUTCDate() + n); return hbFmt(d); }
+    function hbWeekStartOf(s) { return hbAdd(s, -hbParse(s).getUTCDay()); }
+    function hbClamp(s) { return s < HABIT_START ? HABIT_START : (s > HABIT_END ? HABIT_END : s); }
+    function hbIsDone(d, id) { return !!habitLog[d] && habitLog[d].indexOf(id) !== -1; }
+    function hbCanEdit(d) { return d >= HABIT_START && d <= HABIT_END && d <= todayStr(); }
+
+    function hbStreak(id) {
+      const real = todayStr();
+      if (real < HABIT_START) return 0;
+      const t = hbClamp(real);
+      let d = hbIsDone(t, id) ? t : hbAdd(t, -1);
+      let n = 0;
+      while (d >= HABIT_START && hbIsDone(d, id)) { n++; d = hbAdd(d, -1); }
+      return n;
+    }
+
+    function toggleHabit(date, id) {
+      if (!hbCanEdit(date)) return;
+      const arr = habitLog[date] ? habitLog[date].slice() : [];
+      const i = arr.indexOf(id);
+      if (i >= 0) arr.splice(i, 1); else arr.push(id);
+      if (arr.length) habitLog[date] = arr; else delete habitLog[date];
+      saveStored(STORAGE_KEY_HABITS, habitLog);
+      renderHabits();
+    }
+
+    function hbRangeText(ws) {
+      const a = hbParse(ws);
+      const b = hbParse(hbAdd(ws, 6));
+      const am = a.getUTCMonth() + 1, bm = b.getUTCMonth() + 1;
+      if (a.getUTCFullYear() !== b.getUTCFullYear())
+        return `${a.getUTCFullYear()} 年 ${am} 月 ${a.getUTCDate()} 日 – ${b.getUTCFullYear()} 年 ${bm} 月 ${b.getUTCDate()} 日`;
+      if (am === bm) return `${a.getUTCFullYear()} 年 ${am} 月 ${a.getUTCDate()} – ${b.getUTCDate()} 日`;
+      return `${a.getUTCFullYear()} 年 ${am} 月 ${a.getUTCDate()} 日 – ${bm} 月 ${b.getUTCDate()} 日`;
+    }
+
+    function renderWeek() {
+      const real = todayStr();
+      const ws = habitWeekStart;
+      document.getElementById('wkTitle').textContent = hbRangeText(ws);
+      document.getElementById('wkPrev').disabled = ws <= hbWeekStartOf(HABIT_START);
+      document.getElementById('wkNext').disabled = ws >= hbWeekStartOf(HABIT_END);
+
+      let html = '<div></div>';
+      for (let i = 0; i < 7; i++) {
+        const d = hbAdd(ws, i);
+        html += `<div class="wk-head${d === real ? ' is-today' : ''}"><span>${WEEKDAY_ZH[i]}</span><span class="wk-date">${parseInt(d.slice(8), 10)}</span></div>`;
+      }
+      HABITS.forEach(h => {
+        html += `<div class="wk-label"><div class="wk-name">${h.name}</div><div class="wk-streak">連續 ${hbStreak(h.id)} 天</div></div>`;
+        for (let i = 0; i < 7; i++) {
+          const d = hbAdd(ws, i);
+          const done = hbIsDone(d, h.id);
+          const off = d < HABIT_START || d > HABIT_END;
+          const fut = d > real;
+          let cls = 'dot';
+          let dis = false;
+          if (off) { cls += ' off'; dis = true; }
+          else if (done) { cls += ' done'; }
+          else if (fut) { cls += ' future'; dis = true; }
+          else if (d === real) { cls += ' today'; }
+          else { cls += ' miss'; }
+          html += `<button class="hcell" ${dis ? 'disabled' : ''} onclick="toggleHabit('${d}','${h.id}')" aria-pressed="${done}" aria-label="${h.name} ${d}${done ? ' 已完成' : ''}"><span class="${cls}"></span></button>`;
+        }
+      });
+      document.getElementById('wkGrid').innerHTML = html;
+
+      let elapsed = 0, total = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = hbAdd(ws, i);
+        if (d >= HABIT_START && d <= HABIT_END && d <= real) {
+          elapsed++;
+          total += (habitLog[d] || []).length;
+        }
+      }
+      const max = elapsed * HABITS.length;
+      document.getElementById('wkSummary').textContent = elapsed
+        ? `本週完成 ${total} / ${max}（${Math.round(total / max * 100)}%）`
+        : '本週尚未開始';
+    }
+
+    function renderYear() {
+      const real = todayStr();
+      let html = '';
+      for (let k = 0; k < 13; k++) {
+        const y = 2026 + Math.floor((11 + k) / 12);
+        const m = (11 + k) % 12;
+        const offset = new Date(Date.UTC(y, m, 1)).getUTCDay();
+        const dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+        let cells = '';
+        for (let i = 0; i < offset; i++) cells += '<span class="mcell pad"></span>';
+        let sum = 0, cnt = 0;
+        for (let day = 1; day <= dim; day++) {
+          const d = `${y}-${hbPad(m + 1)}-${hbPad(day)}`;
+          if (d > HABIT_END) { cells += '<span class="mcell pad"></span>'; continue; }
+          if (d < HABIT_START) { cells += `<span class="mcell pre" aria-hidden="true">${day}</span>`; continue; }
+          const n = (habitLog[d] || []).length;
+          let cls = 'mcell';
+          if (d > real) cls += ' fut';
+          else { cls += ' lv' + (n === 0 ? 0 : (n <= 2 ? 1 : (n <= 4 ? 2 : 3))); sum += n; cnt++; }
+          if (d === real) cls += ' tdy';
+          cells += `<button class="${cls}" onclick="habitJump('${d}')" aria-label="${d} 完成 ${n} 項">${day}</button>`;
+        }
+        const avg = cnt ? '平均 ' + Math.round(sum / (cnt * HABITS.length) * 100) + '%' : '尚未開始';
+        html += `<div class="ymonth"><div class="ymonth-head"><span>${y} 年 ${m + 1} 月</span><span class="ymonth-avg">${avg}</span></div>` +
+          `<div class="ywk">${WEEKDAY_ZH.map(w => `<span>${w}</span>`).join('')}</div><div class="ycells">${cells}</div></div>`;
+      }
+      document.getElementById('yearGrid').innerHTML = html;
+    }
+
+    function renderHabits() {
+      if (!habitWeekStart) habitWeekStart = hbWeekStartOf(hbClamp(todayStr()));
+      renderWeek();
+      renderYear();
+      document.getElementById('copyHabitBtn').disabled = Object.keys(habitLog).length === 0;
+      renderBackupCards();
+    }
+
+    function habitWeek(delta) {
+      const next = hbAdd(habitWeekStart, delta * 7);
+      if (next < hbWeekStartOf(HABIT_START) || next > hbWeekStartOf(HABIT_END)) return;
+      habitWeekStart = next;
+      renderWeek();
+    }
+
+    function habitToday() {
+      habitWeekStart = hbWeekStartOf(hbClamp(todayStr()));
+      renderWeek();
+    }
+
+    function habitJump(date) {
+      habitWeekStart = hbWeekStartOf(date);
+      renderWeek();
+      const card = document.getElementById('wkCard');
+      if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function buildHabitText() {
+      const dates = Object.keys(habitLog).filter(d => habitLog[d].length).sort();
+      if (!dates.length) return { text: '', count: 0 };
+      const order = id => HABITS.findIndex(h => h.id === id);
+      const nameOf = {};
+      HABITS.forEach(h => { nameOf[h.id] = h.name; });
+      const lines = dates.map(d =>
+        `${d}：${habitLog[d].slice().sort((a, b) => order(a) - order(b)).map(id => nameOf[id]).join('、')}`);
+      const header = `24/7 Fitness 習慣記錄（複製日期：${todayStr()}）\n` +
+        `追蹤期間：${HABIT_START} 至 ${HABIT_END}\n` +
+        `習慣：${HABITS.map(h => h.name).join('、')}\n`;
+      return { text: header + '\n' + lines.join('\n') + '\n', count: dates.length };
+    }
+
+    async function copyHabits() {
+      const res = buildHabitText();
+      if (!res.count) { showToast('尚未有習慣記錄'); return; }
+      let ok = legacyCopy(res.text);
+      if (!ok) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(res.text);
+            ok = true;
+          }
+        } catch (e) { ok = false; }
+      }
+      if (ok) showToast(`已複製 ${res.count} 天的習慣記錄`);
+      else openCopyModal(res.text, '複製習慣記錄');
+    }
+
+    function setView(v, scrollTop) {
+      currentView = v === 'habit' ? 'habit' : 'train';
+      document.getElementById('trainView').style.display = currentView === 'train' ? '' : 'none';
+      document.getElementById('habitView').style.display = currentView === 'habit' ? 'block' : 'none';
+      document.querySelector('.day-selector').style.display = currentView === 'train' ? '' : 'none';
+      document.querySelectorAll('.view-btn').forEach(b => {
+        const on = b.getAttribute('data-view') === currentView;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      try { localStorage.setItem(STORAGE_KEY_VIEW, currentView); } catch (e) { /* ignore */ }
+      if (currentView === 'habit') renderHabits();
+      if (scrollTop) window.scrollTo(0, 0);
+    }
+
+    // ---------- 備份與還原（匯出／匯入 .json）----------
+    const BACKUP_APP = 'fit247-backup';
+    const STORAGE_KEY_LASTEXPORT = 'fit247_lastexport_v1';
+    const STORAGE_KEY_UNDO = 'fit247_undo_v1';
+    const FORBIDDEN_KEYS = ['__proto__', 'constructor', 'prototype'];
+    let downloadsApi = null;
+    let downloadsReady = Promise.resolve(null);
+    let pendingImport = null;
+
+    function insideClaude() {
+      return !!(window.claude && typeof window.claude.use === 'function');
+    }
+
+    function initDownloads() {
+      if (!insideClaude()) return;
+      downloadsReady = Promise.resolve(window.claude.use('downloads'))
+        .then(d => { downloadsApi = d || null; renderBackupCards(); return downloadsApi; })
+        .catch(() => { downloadsApi = null; return null; });
+    }
+
+    function backupHasData() {
+      return Object.keys(weightLog).length > 0 || Object.keys(habitLog).length > 0;
+    }
+
+    function buildBackup() {
+      return JSON.stringify({
+        app: BACKUP_APP,
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        weights: weightLog,
+        habits: habitLog
+      }, null, 2);
+    }
+
+    function markExported() {
+      try { localStorage.setItem(STORAGE_KEY_LASTEXPORT, todayStr()); } catch (e) { /* ignore */ }
+      renderBackupCards();
+    }
+
+    async function exportBackup() {
+      if (!backupHasData()) { showToast('目前沒有可備份的資料'); return; }
+      const text = buildBackup();
+      const filename = `fit247-backup-${todayStr()}.json`;
+      if (insideClaude()) {
+        const api = downloadsApi || await downloadsReady;
+        if (api) {
+          try {
+            await api.save({ filename: filename, data: text });
+            markExported();
+            showToast('已匯出備份');
+            return;
+          } catch (e) {
+            if (e && e.code === 'declined') { showToast('已取消匯出'); return; }
+          }
+        }
+        openCopyModal(text, '備份內容（請全選拷貝後自行保存）');
+        return;
+      }
+      try {
+        const blob = new Blob([text], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        markExported();
+        showToast('已匯出備份');
+      } catch (e) {
+        openCopyModal(text, '備份內容（請全選拷貝後自行保存）');
+      }
+    }
+
+    function openImportModal() {
+      pendingImport = null;
+      document.getElementById('importStep1').style.display = '';
+      document.getElementById('importStep2').style.display = 'none';
+      document.getElementById('importPaste').value = '';
+      document.getElementById('importMsg').textContent = '';
+      document.getElementById('importFile').value = '';
+      document.getElementById('importModal').classList.add('active');
+    }
+
+    function closeImportModal() {
+      document.getElementById('importModal').classList.remove('active');
+      pendingImport = null;
+    }
+
+    function importError(msg) {
+      document.getElementById('importMsg').textContent = msg;
+    }
+
+    function onImportFile(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      if (f.size > 5 * 1024 * 1024) { importError('檔案太大，不是有效的備份檔'); return; }
+      const reader = new FileReader();
+      reader.onload = () => handleImportText(String(reader.result || ''));
+      reader.onerror = () => importError('讀取檔案失敗，請改用貼上內容');
+      reader.readAsText(f);
+    }
+
+    function onImportPaste() {
+      handleImportText(document.getElementById('importPaste').value);
+    }
+
+    function parseBackup(text) {
+      let data;
+      try { data = JSON.parse(text); } catch (e) { return { error: '內容不是有效的 JSON，請確認是完整的備份內容' }; }
+      if (!data || typeof data !== 'object' || data.app !== BACKUP_APP) return { error: '這不是本頁面的備份檔' };
+      if (data.version !== 1) return { error: '備份檔版本不支援（版本 ' + data.version + '）' };
+      const weights = {};
+      const habits = {};
+      let skipped = 0;
+      const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && hbFmt(hbParse(s)) === s;
+      const w = (data.weights && typeof data.weights === 'object') ? data.weights : {};
+      Object.keys(w).forEach(k => {
+        const r = w[k];
+        if (FORBIDDEN_KEYS.indexOf(k) !== -1 || k.length > 120 || !r || typeof r !== 'object') { skipped++; return; }
+        const kg = (r.kg === null || r.kg === undefined) ? null : r.kg;
+        const reps = (r.reps === null || r.reps === undefined) ? null : r.reps;
+        const kgOk = kg === null || (typeof kg === 'number' && isFinite(kg) && kg >= 0 && kg <= 1000);
+        const repsOk = reps === null || (Number.isInteger(reps) && reps >= 0 && reps <= 100000);
+        if (!kgOk || !repsOk || (kg === null && reps === null) || !isDate(r.date)) { skipped++; return; }
+        weights[k] = { kg: kg, reps: reps, date: r.date };
+      });
+      const hb = (data.habits && typeof data.habits === 'object') ? data.habits : {};
+      Object.keys(hb).forEach(d => {
+        const arr = hb[d];
+        if (!isDate(d) || d < HABIT_START || d > HABIT_END || !Array.isArray(arr)) { skipped++; return; }
+        const ids = arr.filter((id, i, a) => HABITS.some(x => x.id === id) && a.indexOf(id) === i);
+        if (!ids.length) { skipped++; return; }
+        habits[d] = ids;
+      });
+      return { weights: weights, habits: habits, skipped: skipped, exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt.slice(0, 10) : '' };
+    }
+
+    function handleImportText(text) {
+      const res = parseBackup(text);
+      if (res.error) { importError(res.error); return; }
+      const wc = Object.keys(res.weights).length;
+      const hc = Object.keys(res.habits).length;
+      if (!wc && !hc) { importError('備份內容是空的，沒有可匯入的資料'); return; }
+      pendingImport = res;
+      let summary = `備份日期：${res.exportedAt || '未知'}\n重量記錄：${wc} 個動作\n習慣記錄：${hc} 天`;
+      if (res.skipped) summary += `\n已略過無效項目：${res.skipped}`;
+      document.getElementById('importSummary').textContent = summary;
+      document.getElementById('importStep1').style.display = 'none';
+      document.getElementById('importStep2').style.display = '';
+    }
+
+    function refreshAfterDataChange() {
+      renderView();
+      renderHabits();
+      updateResetSection();
+    }
+
+    function applyImport(mode) {
+      if (!pendingImport) return;
+      saveStored(STORAGE_KEY_UNDO, { at: todayStr(), weights: weightLog, habits: habitLog });
+      if (mode === 'replace') {
+        weightLog = pendingImport.weights;
+        habitLog = pendingImport.habits;
+      } else {
+        const w = Object.assign({}, weightLog);
+        Object.keys(pendingImport.weights).forEach(k => {
+          const inc = pendingImport.weights[k];
+          const cur = w[k];
+          if (!cur || inc.date >= cur.date) w[k] = inc;
+        });
+        const hm = {};
+        Object.keys(habitLog).forEach(d => { hm[d] = habitLog[d].slice(); });
+        Object.keys(pendingImport.habits).forEach(d => {
+          const set = hm[d] || [];
+          pendingImport.habits[d].forEach(id => { if (set.indexOf(id) === -1) set.push(id); });
+          hm[d] = set;
+        });
+        weightLog = w;
+        habitLog = hm;
+      }
+      saveStored(STORAGE_KEY_WEIGHTS, weightLog);
+      saveStored(STORAGE_KEY_HABITS, habitLog);
+      closeImportModal();
+      refreshAfterDataChange();
+      showToast(mode === 'replace' ? '已用備份取代現有資料' : '已合併備份資料');
+    }
+
+    function undoImport() {
+      const snap = loadStored(STORAGE_KEY_UNDO);
+      if (!snap || typeof snap.weights !== 'object' || typeof snap.habits !== 'object') return;
+      weightLog = snap.weights;
+      habitLog = snap.habits;
+      saveStored(STORAGE_KEY_WEIGHTS, weightLog);
+      saveStored(STORAGE_KEY_HABITS, habitLog);
+      try { localStorage.removeItem(STORAGE_KEY_UNDO); } catch (e) { /* ignore */ }
+      refreshAfterDataChange();
+      showToast('已撤銷上次匯入');
+    }
+
+    function renderBackupCards() {
+      let last = '';
+      let undoAvail = false;
+      try {
+        last = localStorage.getItem(STORAGE_KEY_LASTEXPORT) || '';
+        undoAvail = !!localStorage.getItem(STORAGE_KEY_UNDO);
+      } catch (e) { /* ignore */ }
+      const has = backupHasData();
+      let status;
+      let warn = false;
+      if (!has) status = '目前沒有可備份的資料。';
+      else if (!last) { status = '尚未匯出過備份，建議現在匯出。'; warn = true; }
+      else {
+        const days = Math.round((hbParse(todayStr()) - hbParse(last)) / 86400000);
+        status = days <= 0 ? `上次匯出：${last}（今天）` : `上次匯出：${last}（${days} 天前）`;
+        if (days >= 7) { status += '，建議重新備份。'; warn = true; }
+      }
+      const html =
+        '<div class="habit-card backup-card">' +
+        '<div class="backup-title"><svg class="ico i-sec" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg> 備份與還原</div>' +
+        '<div class="backup-note">包含重量記錄與習慣記錄。換手機或清除瀏覽資料前請先匯出，建議每週備份一次。</div>' +
+        `<div class="backup-status${warn ? ' warn' : ''}">${status}</div>` +
+        '<div class="backup-actions">' +
+        '<button class="reset-btn" onclick="exportBackup()"' + (has ? '' : ' disabled') + '><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg> 匯出備份</button>' +
+        '<button class="reset-btn copy-btn" onclick="openImportModal()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg> 匯入備份</button>' +
+        '</div>' +
+        (undoAvail ? '<button class="undo-link" onclick="undoImport()">撤銷上次匯入</button>' : '') +
+        '</div>';
+      document.querySelectorAll('.backup-slot').forEach(slot => { slot.innerHTML = html; });
     }
 
     function updateDrawerVariantButtons() {
