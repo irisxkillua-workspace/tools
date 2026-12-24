@@ -36,6 +36,16 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
 .selrow{display:flex;align-items:center;gap:8px;margin:0 0 6px 30px;font-size:.85rem;color:var(--muted)}
 .sel{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
 .sel:disabled{opacity:.45}
+.dgroup{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.dgroup .gt{font-weight:700;font-size:.9rem;color:var(--aqua-deep);margin-bottom:2px}
+.gsub{font-weight:400;font-size:.78rem;color:var(--muted)}
+.selrow[hidden]{display:none}
+.cuprow{display:grid;grid-template-columns:1fr 1fr 40px;gap:6px;margin:6px 0}
+.cuprow .sel{width:100%}
+.rm{border:1px solid var(--line);background:#fff;border-radius:8px;color:var(--aqua-deep);font:inherit;cursor:pointer}
+.btn.add{width:auto;padding:8px 14px;font-size:.9rem;background:transparent;color:var(--aqua-deep);border:1px dashed var(--aqua);font-weight:600;margin-top:4px}
+.btn.add:hover{background:var(--aqua-soft)}
+.btn.add:disabled{opacity:.45;cursor:not-allowed}
 .btn{width:100%;border:0;background:var(--aqua);color:#fff;font:inherit;font-weight:700;padding:13px 16px;border-radius:12px;cursor:pointer;transition:background .15s}
 .btn:hover{background:var(--aqua-deep)}
 .btn.ghost{background:transparent;color:var(--aqua-deep);border:1px solid var(--line);margin-top:8px;font-weight:600}
@@ -115,7 +125,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
         <label class="switch"><span>今日有運動（+600 ml）</span><input type="checkbox" id="ex"></label>
         <div class="selrow" style="margin-top:8px;margin-left:0">
           <label for="ex_time" style="font-weight:600">運動時段</label>
-          <select id="ex_time" class="sel" disabled>
+          <select id="ex_time" class="sel">
             <option value="dawn">清晨 (約 06:30–08:00)</option>
             <option value="morning">晨間 (約 08:30–10:00)</option>
             <option value="afternoon">午後 (約 14:30–16:00)</option>
@@ -126,24 +136,17 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
       </div>
 
       <div class="field">
-        <span class="lbl">今日預計攝取飲品（淡茶直接併入純水）</span>
+        <span class="lbl">今日預計攝取飲品</span>
+        <p class="hint">淡茶直接當作純水，不用選。勾選後可指定飲用時段。</p>
 
-        <label class="opt"><input type="checkbox" id="d_coffee"><span>黑咖啡 <small>200 ml → 有效 0 ml，補水 200 ml</small></span></label>
-        <div class="selrow"><label for="coffee_at">飲用時段</label>
-          <select id="coffee_at" class="sel">
-            <option value="slot_0709">晨間 (約 08:30)</option>
-            <option value="slot_1011" selected>上午 (約 10:30)</option>
-            <option value="slot_1213">午間 (約 12:30)</option>
-          </select></div>
+        <div class="dgroup">
+          <div class="gt">咖啡類 <span class="gsub">黑咖啡或牛奶咖啡，建議 14:00 前喝完</span></div>
+          <div id="coffeeList"></div>
+          <button type="button" class="btn add" id="addCoffee">＋ 加一杯咖啡</button>
+        </div>
 
-        <label class="opt"><input type="checkbox" id="d_latte"><span>牛奶咖啡 <small>300 ml → 有效 200 ml</small></span></label>
-        <div class="selrow"><label for="latte_at">飲用時段</label>
-          <select id="latte_at" class="sel">
-            <option value="slot_0709" selected>晨間 (約 08:30)</option>
-            <option value="slot_1011">上午 (約 10:30)</option>
-            <option value="slot_1213">午間 (約 12:30)</option>
-          </select></div>
-
+        <div class="dgroup">
+          <div class="gt">奶類與茶</div>
         <label class="opt"><input type="checkbox" id="d_milk"><span>鮮牛奶 <small>240 ml → 有效 240 ml</small></span></label>
         <div class="selrow"><label for="milk_at">飲用時段</label>
           <select id="milk_at" class="sel">
@@ -162,8 +165,11 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
           </select></div>
 
         <label class="opt"><input type="checkbox" id="d_tea"><span>微糖奶茶 / 水果茶 <small>400 ml → 有效 200 ml（排在午後）</small></span></label>
+        </div>
 
-        <label class="opt"><input type="checkbox" id="d_juice"><span>100% 果汁 / 水果奶昔 <small>200 ml → 有效 160 ml</small></span></label>
+        <div class="dgroup">
+          <div class="gt">其他</div>
+        <label class="opt"><input type="checkbox" id="d_juice"><span>100% 果汁 / 奶昔 <small>200 ml → 有效 160 ml</small></span></label>
         <div class="selrow"><label for="juice_at">飲用時段</label>
           <select id="juice_at" class="sel">
             <option value="slot_1011" selected>上午 (約 10:30)</option>
@@ -180,6 +186,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
             <option value="slot_1718">傍晚 (約 17:30)</option>
             <option value="slot_2122">晚間 (約 21:30)</option>
           </select></div>
+        </div>
 
         <div class="group">
           <div class="gt">午間湯品 (約 12:30)</div>
@@ -279,9 +286,9 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
     return {
       wake:$("wake").value||"07:30", bed:$("bed").value||"23:30",
       adjust:$("adjust").checked, ex:$("ex").checked, exTime:$("ex_time").value,
-      milkAt:$("milk_at").value, coffeeAt:$("coffee_at").value, latteAt:$("latte_at").value,
+      milkAt:$("milk_at").value, coffees:cups.map(function(c){ return {type:c.type,at:c.at}; }),
       strongTeaAt:$("strong_tea_at").value, juiceAt:$("juice_at").value, proteinAt:$("protein_at").value,
-      milk:$("d_milk").checked, coffee:$("d_coffee").checked, latte:$("d_latte").checked,
+      milk:$("d_milk").checked,
       strongTea:$("d_strong_tea").checked, tea:$("d_tea").checked, juice:$("d_juice").checked, protein:$("d_protein").checked,
       lunch:document.querySelector('input[name="lunch"]:checked').value,
       dinner:document.querySelector('input[name="dinner"]:checked').value
@@ -290,18 +297,53 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
   function applySettings(s){
     $("wake").value=s.wake||"07:30"; $("bed").value=s.bed||"23:30";
     $("adjust").checked=!!s.adjust; $("ex").checked=!!s.ex; $("ex_time").value=s.exTime||"evening";
-    $("milk_at").value=s.milkAt||"auto_first"; $("coffee_at").value=s.coffeeAt||"slot_1011"; $("latte_at").value=s.latteAt||"slot_0709";
+    $("milk_at").value=s.milkAt||"auto_first";
     $("strong_tea_at").value=s.strongTeaAt||"slot_1345"; $("juice_at").value=s.juiceAt||"slot_1011"; $("protein_at").value=s.proteinAt||"follow_ex";
-    $("d_milk").checked=!!s.milk; $("d_coffee").checked=!!s.coffee; $("d_latte").checked=!!s.latte;
+    if(Array.isArray(s.coffees)){ cups=s.coffees.map(function(c){ return {type:c.type==="latte"?"latte":"black",at:c.at||"slot_1011"}; }); }
+    else {
+      cups=[];
+      if(s.coffee) cups.push({type:"black",at:s.coffeeAt||"slot_1011"});
+      if(s.latte) cups.push({type:"latte",at:s.latteAt||"slot_0709"});
+      if(s.coffee2) cups.push({type:s.coffee2Type||"black",at:s.coffee2At||"slot_1213"});
+    }
+    renderCoffees();
+    $("d_milk").checked=!!s.milk;
     $("d_strong_tea").checked=!!s.strongTea; $("d_tea").checked=!!s.tea; $("d_juice").checked=!!s.juice; $("d_protein").checked=!!s.protein;
     var l=document.querySelector('input[name="lunch"][value="'+(s.lunch||"none")+'"]'); if(l) l.checked=true;
     var d=document.querySelector('input[name="dinner"][value="'+(s.dinner||"none")+'"]'); if(d) d.checked=true;
     syncUI();
   }
   function syncUI(){
-    $("ex_time").disabled=!$("ex").checked;
-    [["d_milk","milk_at"],["d_coffee","coffee_at"],["d_latte","latte_at"],["d_strong_tea","strong_tea_at"],["d_juice","juice_at"],["d_protein","protein_at"]]
-      .forEach(function(p){ $(p[1]).disabled=!$(p[0]).checked; });
+    $("ex_time").parentNode.hidden=!$("ex").checked;
+    [["d_milk","milk_at"],["d_strong_tea","strong_tea_at"],["d_juice","juice_at"],["d_protein","protein_at"]]
+      .forEach(function(p){ $(p[1]).parentNode.hidden=!$(p[0]).checked; });
+  }
+
+  // 咖啡杯列表：每杯可選種類與時段，可新增或移除
+  var cups=[];
+  var CUP_TIMES=[["slot_0709","晨間 (約 08:30)"],["slot_1011","上午 (約 10:30)"],["slot_1213","午間 (約 12:30)"],["slot_1416","午後 (約 15:00，已過 14:00)"]];
+  function renderCoffees(){
+    var box=$("coffeeList"); box.innerHTML="";
+    cups.forEach(function(c,i){
+      var row=document.createElement("div"); row.className="cuprow";
+      var t=document.createElement("select"); t.className="sel"; t.setAttribute("aria-label","第 "+(i+1)+" 杯咖啡的種類");
+      [["black","黑咖啡（補水 200 ml）"],["latte","牛奶咖啡（有效 200 ml）"]].forEach(function(o){
+        var op=document.createElement("option"); op.value=o[0]; op.textContent=o[1]; t.appendChild(op);
+      });
+      t.value=c.type;
+      t.addEventListener("change",function(){ cups[i].type=t.value; save(); });
+      var a=document.createElement("select"); a.className="sel"; a.setAttribute("aria-label","第 "+(i+1)+" 杯咖啡的飲用時段");
+      CUP_TIMES.forEach(function(o){
+        var op=document.createElement("option"); op.value=o[0]; op.textContent=o[1]; a.appendChild(op);
+      });
+      a.value=c.at;
+      a.addEventListener("change",function(){ cups[i].at=a.value; save(); });
+      var rm=document.createElement("button"); rm.type="button"; rm.className="rm"; rm.textContent="✕";
+      rm.setAttribute("aria-label","移除第 "+(i+1)+" 杯咖啡");
+      rm.addEventListener("click",function(){ cups.splice(i,1); renderCoffees(); save(); });
+      row.appendChild(t); row.appendChild(a); row.appendChild(rm); box.appendChild(row);
+    });
+    $("addCoffee").disabled=cups.length>=4;
   }
 
   function item(id,label,ml,note,vol){ return {id:id,label:label,ml:ml,note:note||"",vol:vol||ml}; }
@@ -374,13 +416,16 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
     }
 
     var eff=0;
-    [["milk","milk"],["coffee","coffee"],["latte","latte"],["strongTea","strong_tea"],["tea","tea"],["juice","juice"],["protein","protein"]]
+    [["milk","milk"],["strongTea","strong_tea"],["tea","tea"],["juice","juice"],["protein","protein"]]
       .forEach(function(p){ if(s[p[0]]) eff+=DRINKS[p[1]].eff; });
+    var cupsArr=s.coffees||[];
+    cupsArr.forEach(function(c){ if(c.type==="latte") eff+=DRINKS.latte.eff; });
     if(s.lunch!=="none") eff+=SOUP[s.lunch].eff;
     if(s.dinner!=="none") eff+=SOUP[s.dinner].eff;
     var pure=Math.max(0,target-eff);
     var thick=(s.lunch==="thick"?1:0)+(s.dinner==="thick"?1:0);
-    var restPure=Math.max(0,pure-(s.coffee?200:0)-thick*100);
+    var blackCount=cupsArr.filter(function(c){ return c.type!=="latte"; }).length;
+    var restPure=Math.max(0,pure-blackCount*200-thick*100);
 
     // ---- 時段候選（早於起床、遲於就寢前的會自動略過；太接近的只保留優先級較高者）----
     var ANCH={
@@ -449,7 +494,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
         moved.push(its[0].label+"→"+fmt(map[key].time));
       }
       map[key].items=its.concat(map[key].items);
-      if(tipAdd) map[key].tip+=" "+tipAdd;
+      if(tipAdd && map[key].tip.indexOf(tipAdd)<0) map[key].tip+=" "+tipAdd;
       return key;
     }
     var moved=[];
@@ -466,15 +511,15 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
       if(v==="thick") its.push(item(m[0]+"-sip","純水（"+m[2]+"濃湯飯後平衡）",100,"純水｜補償高鈉與芡粉"));
       put(m[1],its);
     });
-    if(s.coffee){
-      var ck=put(s.coffeeAt,[item("coffee-drink","黑咖啡",0,"200 ml｜有效水分 0 ml｜含咖啡因",200),
-        item("coffee-water","純水（黑咖啡專用補償）",200,"純水｜喝完後隨即飲用")],DRINKS.coffee.tip);
-      if(map[ck].time>=840) warns.push("黑咖啡排在 "+fmt(map[ck].time)+"，已過 14:00，建議提早喝或改喝純水。");
-    }
-    if(s.latte){
-      var lk=put(s.latteAt,[item("latte-drink","牛奶咖啡",200,"300 ml｜有效水分 200 ml",300)],DRINKS.latte.tip);
-      if(map[lk].time>=840) warns.push("牛奶咖啡排在 "+fmt(map[lk].time)+"，已過 14:00，建議提早喝或改喝純水。");
-    }
+    cupsArr.forEach(function(c,i){
+      var isL=c.type==="latte", n=i+1, suffix=cupsArr.length>1?"（第 "+n+" 杯）":"";
+      var its=isL
+        ? [item("cup"+n+"-latte","牛奶咖啡"+suffix,200,"300 ml｜有效水分 200 ml",300)]
+        : [item("cup"+n+"-black","黑咖啡"+suffix,0,"200 ml｜有效水分 0 ml｜含咖啡因",200),
+           item("cup"+n+"-water","純水（黑咖啡專用補償）",200,"純水｜喝完後隨即飲用")];
+      var ck=put(c.at,its,isL?DRINKS.latte.tip:DRINKS.coffee.tip);
+      if(map[ck].time>=840) warns.push((isL?"牛奶咖啡":"黑咖啡")+suffix+"排在 "+fmt(map[ck].time)+"，已過 14:00，建議提早喝或改喝純水。");
+    });
     if(s.milk) put(s.milkAt==="auto_first"?firstAnchor:s.milkAt,[item("milk-drink","鮮牛奶",240,"240 ml｜有效水分 240 ml")],DRINKS.milk.tip);
     if(s.strongTea) put(s.strongTeaAt,[item("strongtea-drink","濃茶",210,"300 ml｜有效水分 210 ml",300)],DRINKS.strong_tea.tip);
     if(s.tea) put("slot_1416",[item("tea-drink","微糖奶茶 / 水果茶",200,"400 ml｜有效水分 200 ml",400)],DRINKS.tea.tip);
@@ -516,7 +561,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
     var slots=[], total=0;
     keys.forEach(function(k){
       var sl=map[k];
-      sl.items=sl.items.filter(function(it){ return it.ml>0||it.id==="coffee-drink"; });
+      sl.items=sl.items.filter(function(it){ return it.ml>0||/^cup\d+-black$/.test(it.id); });
       if(sl.items.length){ slots.push(sl); sl.items.forEach(function(it){ total+=it.ml; }); }
     });
     slots.sort(function(a,b2){ return a.time-b2.time; });
@@ -529,7 +574,12 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
     if(s.juice) n.push({t:"糖分：果汁或奶昔游離糖約 18 g／200 ml，請以一杯為限。"});
     var th=(s.lunch==="thick"?1:0)+(s.dinner==="thick"?1:0);
     if(th) n.push({t:"鈉：今日有 "+th+" 碗濃湯，鈉與勾芡偏高，已在飯後各排入 100 ml 純水。"});
-    if(s.coffee) n.push({t:"咖啡：黑咖啡不計水分，已排入喝完後 200 ml 純水"+(s.latte?"；兩款咖啡請都在 14:00 前喝完。":"。")});
+    var cc=s.coffees||[];
+    var blackN=cc.filter(function(c){ return c.type!=="latte"; }).length;
+    var cups=cc.length;
+    if(blackN) n.push({t:"咖啡：黑咖啡不計水分，"+(blackN>1?"每杯":"")+"喝完後已排入 200 ml 純水"+(cups>1?"；"+cups+" 杯咖啡類飲品請都在 14:00 前喝完。":"。")});
+    else if(cups>1) n.push({t:cups+" 杯咖啡類飲品請都在 14:00 前喝完。"});
+    if(cups>=3) n.push({t:"今日有 "+cups+" 杯咖啡類飲品，咖啡因累積較多（成年人一般建議每日不超過約 400 mg），可視情況改喝純水或低咖啡因飲品。"});
     p.warns.forEach(function(t){ n.push({t:t}); });
     if(!n.length) n.push({t:"今日未選含糖飲品或濃湯，糖分與鈉風險低。",ok:true});
     return n;
@@ -596,7 +646,12 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
   }
 
   $("ex").addEventListener("change",syncUI);
-  ["d_milk","d_coffee","d_latte","d_strong_tea","d_juice","d_protein"].forEach(function(id){ $(id).addEventListener("change",syncUI); });
+  ["d_milk","d_strong_tea","d_juice","d_protein"].forEach(function(id){ $(id).addEventListener("change",syncUI); });
+  $("addCoffee").addEventListener("click",function(){
+    if(cups.length>=4) return;
+    cups.push({type:"black",at:["slot_1011","slot_0709","slot_1213","slot_1416"][cups.length]});
+    renderCoffees(); save();
+  });
   $("gen").addEventListener("click",function(){
     generate();
     if(window.matchMedia("(max-width:820px)").matches) $("timeline").scrollIntoView({behavior:"smooth",block:"start"});
