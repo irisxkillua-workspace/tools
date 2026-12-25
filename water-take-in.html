@@ -146,6 +146,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
           <select id="ex_time" class="sel">
             <option value="dawn">清晨 (約 06:30–08:00)</option>
             <option value="morning">晨間 (約 08:30–10:00)</option>
+            <option value="forenoon">上午 (約 10:00–12:00)</option>
             <option value="afternoon">午後 (約 14:30–16:00)</option>
             <option value="evening" selected>傍晚 (約 17:30–19:00)</option>
             <option value="night">晚餐後 (約 20:00–21:30)</option>
@@ -276,6 +277,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
   var EX = {
     dawn:      {pre:6*60+30,    post:8*60,      label:"清晨運動"},
     morning:   {pre:8*60,       post:9*60+30,   label:"晨間運動"},
+    forenoon:  {pre:10*60,      post:12*60,     label:"上午運動"},
     afternoon: {pre:14*60+30,   post:16*60,     label:"午後運動"},
     evening:   {pre:17*60+30,   post:19*60,     label:"傍晚運動"},
     night:     {pre:20*60,      post:21*60+30,  label:"晚間運動"}
@@ -479,6 +481,16 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
       if(E.pre>w+20 && E.pre<b-120 && !blocked(E.pre)) cands.push({k:"ex_pre",t:E.pre,title:E.label+"前補水",tip:"運動前約 30 分鐘喝水，分次飲用。",p:2});
       if(napOn && (blocked(E.pre)||blocked(E.post))) warns.push("運動時段與午睡重疊，重疊的運動前後補水已省略，請調整運動時段或午睡時間。");
       if(E.post>w+20 && E.post<b-60 && !blocked(E.post)) cands.push({k:"ex_post",t:E.post,title:E.label+"後補水",tip:"運動後 30 分鐘內補水，並可配合蛋白質補充。",p:2});
+      // 運動後補水優先：緊接其後（45 分鐘內）的午餐／晚餐湯品時段順延到運動後補水之後 45 分鐘
+      if(E.post>w+20 && E.post<b-60 && !blocked(E.post)){
+        [["slot_1213","午間",s.lunch],["slot_1920","晚間",s.dinner]].forEach(function(m2){
+          var d=ANCH[m2[0]].t-E.post;
+          if(m2[2]!=="none" && d>=0 && d<45){
+            ANCH[m2[0]].t=E.post+45;
+            warns.push("運動後補水排在 "+fmt(E.post)+"，"+m2[1]+"湯品時段順延到 "+fmt(E.post+45)+"。");
+          }
+        });
+      }
     }
     Object.keys(ANCH).forEach(function(k){
       var a=ANCH[k];
@@ -599,6 +611,9 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
       W[k]=(i<keys.length-1)?Math.max(80,gapT):(k==="bed"?70:90);
     });
     var res=fillByTime(restPure,keys,W,E,cap), amt=res.amt;
+    // 少於 30 ml 的零碎純水不單獨排，改分給其他時段
+    var tiny=keys.filter(function(k){ return amt[k]>0 && amt[k]<30; });
+    if(tiny.length){ tiny.forEach(function(k){ cap[k]=0; }); res=fillByTime(restPure,keys,W,E,cap); amt=res.amt; }
     if(res.left>=10){
       var ks2=keys.filter(function(k){ return k!=="bed"; }), huge={};
       ks2.forEach(function(k){ huge[k]=1e9; });
