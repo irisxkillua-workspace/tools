@@ -118,6 +118,24 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
         <input type="time" id="bed" value="23:30">
       </div>
       <div class="field">
+        <label class="switch"><span>今日有午睡</span><input type="checkbox" id="nap"></label>
+        <div id="napBox" hidden>
+          <div class="field" style="margin-top:10px">
+            <label for="nap_start">午睡開始時間</label>
+            <input type="time" id="nap_start" value="13:00">
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label for="nap_len">午睡長度</label>
+            <select id="nap_len" class="sel" style="width:100%;height:46px;padding:0 12px;border-radius:10px">
+              <option value="60">1 小時</option>
+              <option value="90" selected>1.5 小時</option>
+              <option value="120">2 小時</option>
+            </select>
+          </div>
+          <p class="hint">午睡前約 30 分鐘到睡醒不排補水，睡醒後固定補 150 ml 純水。午睡超過 1 小時的部分，會在開啟「依清醒時數微調水量」時從清醒時數扣除。</p>
+        </div>
+      </div>
+      <div class="field">
         <label class="switch"><span>依清醒時數微調水量</span><input type="checkbox" id="adjust"></label>
         <p class="hint">預設關閉，使用固定目標。開啟後，以清醒 16 小時為基準按比例增減基礎水量（0.5–1.25 倍），運動的 +600 ml 不會縮放。</p>
       </div>
@@ -285,7 +303,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
   function readSettings(){
     return {
       wake:$("wake").value||"07:30", bed:$("bed").value||"23:30",
-      adjust:$("adjust").checked, ex:$("ex").checked, exTime:$("ex_time").value,
+      adjust:$("adjust").checked, nap:$("nap").checked, napStart:$("nap_start").value||"13:00", napLen:(+$("nap_len").value)||90, ex:$("ex").checked, exTime:$("ex_time").value,
       milkAt:$("milk_at").value, coffees:cups.map(function(c){ return {type:c.type,at:c.at}; }),
       strongTeaAt:$("strong_tea_at").value, juiceAt:$("juice_at").value, proteinAt:$("protein_at").value,
       milk:$("d_milk").checked,
@@ -296,7 +314,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
   }
   function applySettings(s){
     $("wake").value=s.wake||"07:30"; $("bed").value=s.bed||"23:30";
-    $("adjust").checked=!!s.adjust; $("ex").checked=!!s.ex; $("ex_time").value=s.exTime||"evening";
+    $("adjust").checked=!!s.adjust; $("nap").checked=!!s.nap; $("nap_start").value=s.napStart||"13:00"; $("nap_len").value=String(s.napLen||90); $("ex").checked=!!s.ex; $("ex_time").value=s.exTime||"evening";
     $("milk_at").value=s.milkAt||"auto_first";
     $("strong_tea_at").value=s.strongTeaAt||"slot_1345"; $("juice_at").value=s.juiceAt||"slot_1011"; $("protein_at").value=s.proteinAt||"follow_ex";
     if(Array.isArray(s.coffees)){ cups=s.coffees.map(function(c){ return {type:c.type==="latte"?"latte":"black",at:c.at||"slot_1011"}; }); }
@@ -315,6 +333,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
   }
   function syncUI(){
     $("ex_time").parentNode.hidden=!$("ex").checked;
+    $("napBox").hidden=!$("nap").checked;
     [["d_milk","milk_at"],["d_strong_tea","strong_tea_at"],["d_juice","juice_at"],["d_protein","protein_at"]]
       .forEach(function(p){ $(p[1]).parentNode.hidden=!$(p[0]).checked; });
   }
@@ -400,20 +419,30 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
     if(b<=w) b+=1440;
     var awake=(b-w)/60;
     var warns=[];
+    // ---- 午睡是否有效；超過 1 小時的部分，在「依清醒時數微調」時從清醒時數扣除 ----
+    var napOn=false, ns=0, ne=0;
+    if(s.nap){
+      ns=toMin(s.napStart); ne=ns+(+s.napLen||90);
+      if(ns>w+60 && ne+5<b-90) napOn=true;
+      else warns.push("午睡時間與起床／就寢時間不配合，已略過午睡安排。");
+    }
+    var napExtra=napOn?Math.max(0,(+s.napLen||90)-60):0;
+    var awakeAdj=awake-napExtra/60;
 
     // ---- 目標水量：基礎 2,200 ml 可按清醒時數縮減，運動 +600 ml 不縮減 ----
     var base=2200, exExtra=s.ex?600:0;
     var target=base+exExtra;
     if(s.adjust){
-      var f=Math.min(1.25,Math.max(0.5,awake/16));
+      var f=Math.min(1.25,Math.max(0.5,awakeAdj/16));
       target=Math.round(base*f/50)*50+exExtra;
       var baseAdj=target-exExtra;
-      if(baseAdj!==base) warns.push("今日清醒約 "+awake.toFixed(1)+" 小時，基礎水量按比例由 2,200 ml "+(baseAdj>base?"增加":"微調")+"至 "+nf(baseAdj)+" ml"+(s.ex?"，運動 +600 ml 維持不變":"")+"。");
+      if(baseAdj!==base) warns.push("今日清醒約 "+awakeAdj.toFixed(1)+" 小時"+(napExtra?"（已扣除午睡超過 1 小時的 "+napExtra+" 分鐘）":"")+"，基礎水量按比例由 2,200 ml "+(baseAdj>base?"增加":"微調")+"至 "+nf(baseAdj)+" ml"+(s.ex?"，運動 +600 ml 維持不變":"")+"。");
     } else if(awake<13){
       warns.push("今日清醒只有約 "+awake.toFixed(1)+" 小時，仍按固定目標計算；若覺得每次份量偏大，可開啟「依清醒時數微調水量」。");
     } else if(awake>=17.5){
       warns.push("今日清醒約 "+awake.toFixed(1)+" 小時，比平常長，仍按固定目標計算；如想增加水量，可開啟「依清醒時數微調水量」。");
     }
+    if(!s.adjust && napExtra>0) warns.push("今日午睡 "+(+s.napLen||90)+" 分鐘，目前仍按固定目標計算；開啟「依清醒時數微調水量」後，會扣除午睡超過 1 小時的 "+napExtra+" 分鐘來調整全日水量。");
 
     var eff=0;
     [["milk","milk"],["strongTea","strong_tea"],["tea","tea"],["juice","juice"],["protein","protein"]]
@@ -426,6 +455,12 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
     var thick=(s.lunch==="thick"?1:0)+(s.dinner==="thick"?1:0);
     var blackCount=cupsArr.filter(function(c){ return c.type!=="latte"; }).length;
     var restPure=Math.max(0,pure-blackCount*200-thick*100);
+
+    // ---- 午睡：睡前約 30 分鐘到睡醒不排補水；睡醒後固定排 150 ml 純水 ----
+    var NAP_WATER=150;
+    if(napOn) restPure=Math.max(0,restPure-NAP_WATER);
+    function inNap(t){ return napOn && t>=ns && t<ne; }
+    function blocked(t){ return napOn && t>=ns-30 && t<ne; }
 
     // ---- 時段候選（早於起床、遲於就寢前的會自動略過；太接近的只保留優先級較高者）----
     var ANCH={
@@ -441,17 +476,19 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
     var cands=[{k:"wake",t:w+10,title:"起床即刻",tip:"起床後先喝溫開水，分 2–3 口慢飲。",p:0}];
     if(s.ex){
       var E=EX[s.exTime]||EX.evening;
-      if(E.pre>w+20 && E.pre<b-120) cands.push({k:"ex_pre",t:E.pre,title:E.label+"前補水",tip:"運動前約 30 分鐘喝水，分次飲用。",p:2});
-      if(E.post>w+20 && E.post<b-60) cands.push({k:"ex_post",t:E.post,title:E.label+"後補水",tip:"運動後 30 分鐘內補水，並可配合蛋白質補充。",p:2});
+      if(E.pre>w+20 && E.pre<b-120 && !blocked(E.pre)) cands.push({k:"ex_pre",t:E.pre,title:E.label+"前補水",tip:"運動前約 30 分鐘喝水，分次飲用。",p:2});
+      if(napOn && (blocked(E.pre)||blocked(E.post))) warns.push("運動時段與午睡重疊，重疊的運動前後補水已省略，請調整運動時段或午睡時間。");
+      if(E.post>w+20 && E.post<b-60 && !blocked(E.post)) cands.push({k:"ex_post",t:E.post,title:E.label+"後補水",tip:"運動後 30 分鐘內補水，並可配合蛋白質補充。",p:2});
     }
     Object.keys(ANCH).forEach(function(k){
       var a=ANCH[k];
       if(k==="slot_1345" && !(s.strongTea&&s.strongTeaAt==="slot_1345")) return;
-      if(a.t>w+20 && a.t<b-90){
-        var meal=(k==="slot_1213"&&s.lunch!=="none")||(k==="slot_1920"&&s.dinner!=="none")||k==="slot_1345";
+      var meal=(k==="slot_1213"&&s.lunch!=="none")||(k==="slot_1920"&&s.dinner!=="none")||k==="slot_1345";
+      if(a.t>w+20 && a.t<b-90 && !(meal?inNap(a.t):blocked(a.t))){
         cands.push({k:k,t:a.t,title:a.title,tip:a.tip,p:meal?1:4});
       }
     });
+    if(napOn) cands.push({k:"napwake",t:ne+5,title:"午睡後補水",tip:"午睡醒來先喝一小杯水，小口慢飲；剛睡醒不要一次喝太多。",p:1});
     cands.push({k:"bed",t:b-90,title:"睡前放鬆",tip:"預計 "+fmt(b)+" 就寢；睡前 1.5 小時只喝少量溫水，避免夜尿影響睡眠。",p:3});
     cands.sort(function(x,y){ return x.p-y.p || x.t-y.t; });
 
@@ -468,13 +505,22 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
       var ks=Object.keys(map).sort(function(a,b2){ return map[a].time-map[b2].time; });
       var bg=0,bi=-1;
       for(var i=0;i<ks.length-1;i++){
-        var gap=map[ks[i+1]].time-map[ks[i]].time;
+        var t1=map[ks[i]].time, t2=map[ks[i+1]].time, gap=t2-t1;
+        if(napOn) gap-=Math.max(0,Math.min(t2,ne)-Math.max(t1,ns));
+        if(blocked(Math.round((t1+t2)/2/5)*5)) continue;
         if(gap>bg){ bg=gap; bi=i; }
       }
+      if(bi<0) break;
       if(target/ks.length<=260 && bg<=150) break;
       if(bg<100) break;
       var tm=Math.round((map[ks[bi]].time+map[ks[bi+1]].time)/2/5)*5;
       map["x"+(extraN++)]={time:tm,title:"補水時段",tip:"平均分配在前後時段之間，小口慢飲。",items:[]};
+    }
+
+    if(napOn && !map.napwake){ napOn=false; restPure+=NAP_WATER; }
+    if(napOn){
+      map.napwake.items.push(item("nap-water","午睡後補水",NAP_WATER,"純水｜睡醒後小口飲用"));
+      warns.push("午睡 "+fmt(ns)+"–"+fmt(ne)+"：睡前約 30 分鐘到睡醒不排補水，睡醒後 "+fmt(ne+5)+" 補水 "+NAP_WATER+" ml。");
     }
 
     function nearest(t,allowEx){
@@ -540,11 +586,17 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
     keys.forEach(function(k,i){
       var used=0, eff2=0;
       map[k].items.forEach(function(it){ used+=it.vol; eff2+=it.ml; });
-      var c=k==="bed"?150:(k==="wake"?300:300);
+      var c=k==="bed"?150:(k==="napwake"?0:300);
       cap[k]=Math.max(0,Math.floor(Math.min(c,500-used)/10)*10);
       E[k]=eff2;
       // 權重＝該時段負責的時間長度（至下一時段），最少 80 分鐘；最後一個時段（睡前）較小
-      W[k]=(i<keys.length-1)?Math.max(80,map[keys[i+1]].time-map[k].time):(k==="bed"?70:90);
+      var gapT=0;
+      if(i<keys.length-1){
+        var q1=map[k].time, q2=map[keys[i+1]].time;
+        gapT=q2-q1;
+        if(napOn) gapT-=Math.max(0,Math.min(q2,ne)-Math.max(q1,ns));
+      }
+      W[k]=(i<keys.length-1)?Math.max(80,gapT):(k==="bed"?70:90);
     });
     var res=fillByTime(restPure,keys,W,E,cap), amt=res.amt;
     if(res.left>=10){
@@ -646,6 +698,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
   }
 
   $("ex").addEventListener("change",syncUI);
+  $("nap").addEventListener("change",syncUI);
   ["d_milk","d_strong_tea","d_juice","d_protein"].forEach(function(id){ $(id).addEventListener("change",syncUI); });
   $("addCoffee").addEventListener("click",function(){
     if(cups.length>=4) return;
